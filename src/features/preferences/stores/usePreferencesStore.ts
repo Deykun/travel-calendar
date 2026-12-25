@@ -19,13 +19,15 @@ export type PreferencesStoreState = {
   calendar: {
     counterShouldShow: CounterShowOption;
     shouldCounterUseScale: boolean;
-    shouldHighlightAbroadTravel: boolean;
     shouldHighlightNewCountries: boolean;
   };
   flags: {
     shouldShowFlags: boolean;
     displayMode: FlagsDisplayMode;
     sortBy: FlagsSortOption;
+  };
+  numbers: {
+    shouldShowNumber: boolean;
   };
   sidebars: {
     shouldShowHome: boolean;
@@ -48,13 +50,15 @@ const emptyStore: PreferencesStoreState = {
   calendar: {
     counterShouldShow: 'numberOfCountries',
     shouldCounterUseScale: false,
-    shouldHighlightAbroadTravel: false,
     shouldHighlightNewCountries: true,
   },
   flags: {
     shouldShowFlags: true,
-    displayMode: 'single',
+    displayMode: 'sharp',
     sortBy: 'lastVisited',
+  },
+  numbers: {
+    shouldShowNumber: true,
   },
   sidebars: {
     shouldShowHome: false,
@@ -127,11 +131,11 @@ export const sortFlagsBy = (sortBy: FlagsSortOption) => {
   }));
 };
 
-export const toggleShouldHighlightAbroadTravel = () => {
+export const toggleShouldShowNumber = () => {
   usePreferencesStore.setState((state) => ({
-    calendar: {
-      ...state.calendar,
-      shouldHighlightAbroadTravel: !state.calendar.shouldHighlightAbroadTravel,
+    numbers: {
+      ...state.numbers,
+      shouldShowNumber: !state.numbers.shouldShowNumber,
     },
   }));
 };

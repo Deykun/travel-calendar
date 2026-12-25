@@ -20,7 +20,6 @@ export type FlagData = {
 
 export function useFlagsForDay(dayKey: DateMMDD, shouldForceShowHome?: boolean) {
   const shouldShowHome = usePreferencesStore((store) => store.sidebars.shouldShowHome);
-  const shouldHighlightAbroadTravel = usePreferencesStore((store) => store.calendar.shouldHighlightAbroadTravel);
   const shouldHighlightNewCountries = usePreferencesStore((store) => store.calendar.shouldHighlightNewCountries);
 
   const homeCountriesCodes = useFiltersStore((store) => store.activeFilters.homeCountriesCodes || EMPTY_ARRAY);
@@ -32,8 +31,8 @@ export function useFlagsForDay(dayKey: DateMMDD, shouldForceShowHome?: boolean) 
   );
   const dataByDay = useDataStore((store) => store.dataByDay);
 
-  const { flags, isHighlightAbroadTravelActive, isNewCountryActive } = useMemo(() => {
-    const { periodsByIds, countriesByYear } = getFlagsEntriesGroupedByYear({
+  const { flags, isNewCountryActive } = useMemo(() => {
+    const { periodsByIds } = getFlagsEntriesGroupedByYear({
       dates: sourceDates,
       dataByDay,
       countriesUnlockedThisDay,
@@ -47,17 +46,10 @@ export function useFlagsForDay(dayKey: DateMMDD, shouldForceShowHome?: boolean) 
       return !homeCountriesCodes.includes(countryCode);
     });
 
-    const isHighlightAbroadTravelActive = shouldHighlightAbroadTravel
-      ? Object.values(countriesByYear).some((yearCountries = []) => {
-          return yearCountries.filter((countryCode) => !homeCountriesCodes.includes(countryCode)).length >= 2;
-        })
-      : false;
-
     const isNewCountry = shouldHighlightNewCountries && countriesUnlockedThisDay.length > 0;
 
     return {
       flags: shouldShowHomeToUse ? allFlags : abroadFlags,
-      isHighlightAbroadTravelActive,
       isNewCountryActive: isNewCountry,
     };
   }, [
@@ -65,7 +57,6 @@ export function useFlagsForDay(dayKey: DateMMDD, shouldForceShowHome?: boolean) 
     dataByDay,
     homeCountriesCodes,
     shouldForceShowHome,
-    shouldHighlightAbroadTravel,
     shouldHighlightNewCountries,
     shouldShowHome,
     sourceDates,
@@ -73,7 +64,6 @@ export function useFlagsForDay(dayKey: DateMMDD, shouldForceShowHome?: boolean) 
 
   return {
     flags,
-    isHighlightAbroadTravelActive,
     isNewCountryActive,
   };
 }
