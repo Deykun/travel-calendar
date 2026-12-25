@@ -6,7 +6,6 @@ import { Pane } from '@/features/sidebar/components/pane/Pane';
 import { cn } from '@/utils/tailwind';
 
 import { SubPaneDayNumber } from './SubPaneDayNumber';
-import { SubPaneHighlightChanges } from './SubPaneHighlightChanges';
 import { SubPaneOther } from './SubPaneOther';
 
 export function PaneVisibilityNumber() {
@@ -23,7 +22,6 @@ export function PaneVisibilityNumber() {
         </Checkbox>
       </Pane.List>
       <SubPaneDayNumber subtitleClassName="mt-3" />
-      <SubPaneHighlightChanges subtitleClassName="mt-3" />
       <SubPaneOther subtitleClassName="mt-3" />
     </Pane>
   );
