@@ -3,6 +3,8 @@ import { memo, useCallback, useMemo } from 'react';
 import { FlagHover } from '@/components/flag-hover/FlagHover';
 import type { PanelFrom } from '@/components/flag-hover/FlagHoverPanel';
 import { FlagStack } from '@/components/flag-stack/FlagStack';
+import IconPlus from '@/components/icons/IconPlus';
+import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
 import { useFlagsSimple } from '@/features/filters/hooks/useFlagsSimple';
 import { useIsDifferenceDay } from '@/features/filters/hooks/useIsDifferenceDay';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
@@ -46,14 +48,13 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
 
   const countriesCodesByYear = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.countriesCodesByYear);
 
-  const { flags, isHighlightAbroadTravelActive, isNewCountryActive } = useFlagsSimple(countriesCodesByYear, {
+  const { flags, isNewCountryActive } = useFlagsSimple(countriesCodesByYear, {
     countriesUnlockedThisDay,
   });
 
   const isDifferenceDay = useIsDifferenceDay(dayKey);
 
   const hasVisibleFlags = shouldShowFlags && flags.length > 0;
-  const shouldShowIcon = shouldShowNumber || !hasVisibleFlags;
 
   const { total, shouldShowAllNumbers, visualTotal } = useMemo((): {
     total: number;
@@ -151,6 +152,10 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
     yearsAbroad.length,
   ]);
 
+  // Next to a flag the lone checkmark (total 1) adds nothing
+  const isOnlyCheckmark = total === 1 && !shouldShowAllNumbers;
+  const shouldShowIcon = !hasVisibleFlags || (shouldShowNumber && !isOnlyCheckmark);
+
   const handleClick = useCallback(() => {
     if (isSidebarOpen) {
       closeSidebar();
@@ -198,14 +203,26 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
           )}
           {shouldShowIcon && (
             <IconTravelForDay
-              className={cn({ 'absolute -bottom-1 -right-1.5 scale-60': hasVisibleFlags }, 'origin-bottom-right')}
+              className={cn({ 'absolute -bottom-1 -left-1.5 scale-50': hasVisibleFlags }, 'origin-bottom-left')}
               total={total}
               hasScale={shouldShowNumber}
               visualTotal={visualTotal}
-              isNewCountryActive={isNewCountryActive}
-              isHighlightAbroadTravelActive={isHighlightAbroadTravelActive}
               shouldShowAllNumbers={shouldShowAllNumbers}
             />
+          )}
+          {isNewCountryActive && (
+            <IconTravelWrapper
+              className={cn(
+                'absolute z-1',
+                hasVisibleFlags ? '-bottom-1 -right-1.5 size-3 p-0.5' : '-bottom-2 -right-2 size-3.75',
+                'bg-[#178001] text-white',
+                'starting:scale-0 scale-100',
+                'starting:opacity-0 opacity-100',
+                'duration-150 ease-in-out',
+              )}
+            >
+              <IconPlus />
+            </IconTravelWrapper>
           )}
         </span>
         <p className={cn('text-sm tracking-wider duration-500')}>{dayNumber}</p>

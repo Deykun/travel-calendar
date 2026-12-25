@@ -16,6 +16,7 @@ export function PaneVisibilityNumber() {
   return (
     <Pane>
       <Pane.Title>{t('preferences.dayNumber')}</Pane.Title>
+      <Pane.Subtitle>{t('preferences.calendarDayNumber')}</Pane.Subtitle>
       <Pane.List>
         <Checkbox isActive={shouldShowNumber} onChange={toggleShouldShowNumber}>
           <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('preferences.shouldShowNumber')}</div>

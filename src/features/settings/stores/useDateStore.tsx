@@ -49,7 +49,7 @@ export type DataStoreState = {
   };
 };
 
-export const APP_VERSION = '1.4.8';
+export const APP_VERSION = '1.4.9';
 
 const emptyStore: DataStoreState = {
   version: APP_VERSION,

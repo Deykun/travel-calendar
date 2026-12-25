@@ -28,14 +28,19 @@ export const Calendar = ({ className }: Props) => {
 
   const dataStatus = useDataStore((store) => store.status);
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
+  const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
 
   const title = useMemo(() => {
+    if (!shouldShowNumber) {
+      return 'summary.abroad';
+    }
+
     if (counterShouldShow === 'yearsAbroad' && fromYear === toYear) {
       return 'summary.abroad';
     }
 
     return titleByCountryShouldShow[counterShouldShow];
-  }, [counterShouldShow, fromYear, toYear]);
+  }, [counterShouldShow, fromYear, shouldShowNumber, toYear]);
 
   if (dataStatus !== 'ready') {
     return null;
