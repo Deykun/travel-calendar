@@ -27,6 +27,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   const { fromYear, toYear } = useTimeRange({ shouldUseDataFrom: true });
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
   const shouldShowFlags = usePreferencesStore((store) => store.flags.shouldShowFlags);
+  const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
   const isSidebarOpen = useSidebarStore(
     (state) => state?.sidebar?.type === 'day' && state.sidebar.dayKey === dayKey && state.isCollapsed === false,
   );
@@ -52,12 +53,22 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   const isDifferenceDay = useIsDifferenceDay(dayKey);
 
   const hasVisibleFlags = shouldShowFlags && flags.length > 0;
+  const shouldShowIcon = shouldShowNumber || !hasVisibleFlags;
 
   const { total, shouldShowAllNumbers, visualTotal } = useMemo((): {
     total: number;
     shouldShowAllNumbers: boolean;
     visualTotal: string | undefined;
   } => {
+    if (!shouldShowNumber) {
+      // Without the number the icon only marks whether the day has any country
+      return {
+        total: countriesCodes.length > 0 ? 1 : 0,
+        shouldShowAllNumbers: false,
+        visualTotal: undefined,
+      };
+    }
+
     if (counterShouldShow === 'yearsAbroad') {
       return {
         total: yearsAbroad.length,
@@ -133,6 +144,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
     flags,
     fromYear,
     indexInSortingByUnlocking,
+    shouldShowNumber,
     toYear,
     totalUnlockedCountries,
     yearOfUnlocking,
@@ -184,15 +196,17 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
           {hasVisibleFlags && (
             <FlagStack flags={flags} counterShouldShow={counterShouldShow} isActive={isSidebarOpen} />
           )}
-          <IconTravelForDay
-            className={cn({ 'absolute -bottom-1 -right-1.5 scale-60': hasVisibleFlags }, 'origin-bottom-right')}
-            total={total}
-            hasScale
-            visualTotal={visualTotal}
-            isNewCountryActive={isNewCountryActive}
-            isHighlightAbroadTravelActive={isHighlightAbroadTravelActive}
-            shouldShowAllNumbers={shouldShowAllNumbers}
-          />
+          {shouldShowIcon && (
+            <IconTravelForDay
+              className={cn({ 'absolute -bottom-1 -right-1.5 scale-60': hasVisibleFlags }, 'origin-bottom-right')}
+              total={total}
+              hasScale={shouldShowNumber}
+              visualTotal={visualTotal}
+              isNewCountryActive={isNewCountryActive}
+              isHighlightAbroadTravelActive={isHighlightAbroadTravelActive}
+              shouldShowAllNumbers={shouldShowAllNumbers}
+            />
+          )}
         </span>
         <p className={cn('text-sm tracking-wider duration-500')}>{dayNumber}</p>
       </FlagHover>

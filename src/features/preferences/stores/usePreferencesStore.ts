@@ -27,6 +27,9 @@ export type PreferencesStoreState = {
     displayMode: FlagsDisplayMode;
     sortBy: FlagsSortOption;
   };
+  numbers: {
+    shouldShowNumber: boolean;
+  };
   sidebars: {
     shouldShowHome: boolean;
   };
@@ -53,8 +56,11 @@ const emptyStore: PreferencesStoreState = {
   },
   flags: {
     shouldShowFlags: true,
-    displayMode: 'single',
+    displayMode: 'sharp',
     sortBy: 'lastVisited',
+  },
+  numbers: {
+    shouldShowNumber: true,
   },
   sidebars: {
     shouldShowHome: false,
@@ -123,6 +129,15 @@ export const sortFlagsBy = (sortBy: FlagsSortOption) => {
     flags: {
       ...state.flags,
       sortBy,
+    },
+  }));
+};
+
+export const toggleShouldShowNumber = () => {
+  usePreferencesStore.setState((state) => ({
+    numbers: {
+      ...state.numbers,
+      shouldShowNumber: !state.numbers.shouldShowNumber,
     },
   }));
 };
