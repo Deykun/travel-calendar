@@ -1,6 +1,7 @@
 import { setDateFilter, setHomeCountriesCodes } from '@/features/filters/stores/useFilterStore';
 import type { DateYYYYMMDD } from '@/types';
 
+import { getActivitiesFromIndexedDB } from '../database/getActivitiesFromIndexedDB';
 import { APP_VERSION, setIntegration } from '../stores/useDateStore';
 import { getDataFromStravaActivities } from './strava/get-data-from-strava-activities';
 import { parseStravaFiles } from './strava/parse-strava-files';
@@ -64,7 +65,8 @@ export const getDataFromStrava = async ({ files }: Params): Promise<FetchRespons
   let activities: IntegrationStravaActivity[] = [];
 
   try {
-    activities = await parseStravaFiles(files, 'preflight');
+    await parseStravaFiles(files, 'preflight');
+    activities = await getActivitiesFromIndexedDB();
   } catch (error) {
     console.error('Failed to fetch data:', error);
   }

@@ -1,10 +1,9 @@
-import type { IntegrationStravaActivity } from '../types';
-import { STRAVA_INDEXED_DB } from './constants';
+import { STRAVA_INDEXED_DB } from '../actions/strava/utils/constants';
 
 let dbPromise: Promise<IDBDatabase> | undefined;
 
 // One shared connection, reopened after a failure / close.
-const openStravaDB = (): Promise<IDBDatabase> => {
+export const openStravaDB = (): Promise<IDBDatabase> => {
   if (dbPromise) {
     return dbPromise;
   }
@@ -47,17 +46,18 @@ const openStravaDB = (): Promise<IDBDatabase> => {
   return promise;
 };
 
-// Saves by activity id (file name), so re-importing the same file overwrites it.
-export const saveActivityToIndexedDB = async (activity: IntegrationStravaActivity): Promise<void> => {
-  const db = await openStravaDB();
+// Needed before deleting the database, an open connection blocks the delete.
+export const closeStravaDB = async (): Promise<void> => {
+  const openedDb = dbPromise;
+  dbPromise = undefined;
 
-  return new Promise<void>((resolve, reject) => {
-    const transaction = db.transaction(STRAVA_INDEXED_DB.STORE_ACTIVITIES, 'readwrite');
+  if (!openedDb) {
+    return;
+  }
 
-    transaction.objectStore(STRAVA_INDEXED_DB.STORE_ACTIVITIES).put(activity);
-
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
+  try {
+    (await openedDb).close();
+  } catch {
+    // Never opened - nothing to close
+  }
 };
