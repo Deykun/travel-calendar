@@ -119,7 +119,7 @@
   "integration.strava.step1Note": "To strona usuwania konta, ale nie musisz niczego usuwać :)",
   "integration.strava.step2": "Gdy otrzymasz e-mail od Stravy, pobierz i rozpakuj ZIP.",
   "integration.strava.step3": "Prześlij tutaj pliki z folderu {{folder}} z ZIP-a.",
-  "integration.strava.dropzone": "Upuść tutaj pliki GPX lub FIT z folderu activities albo kliknij, aby wybrać.",
+  "integration.strava.dropzone": "Upuść tutaj pliki aktywności (GPX, FIT) i activities.csv albo kliknij, aby wybrać.",
   "integration.strava.dropAnywhere": "Upuść tutaj swoje pliki",
   "integration.strava.privacyTitle": "Prywatność",
   "integration.strava.privacyBrowser": "Pliki nie są przesyłane na serwer. Są parsowane i przechowywane lokalnie.",

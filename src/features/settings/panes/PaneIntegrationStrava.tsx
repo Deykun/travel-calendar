@@ -81,7 +81,7 @@ export function PaneIntegrationStrava() {
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           onChange={(event) => (event.target.files ? handleFiles(Array.from(event.target.files)) : undefined)}
           disabled={isLoading}
-          accept=".gpx,.fit,.gz"
+          accept=".gpx,.fit,.gz,.csv"
           type="file"
           multiple
         />

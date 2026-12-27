@@ -1,5 +1,13 @@
 import type { DateYYYYMMDD } from '@/types';
 
+// Row of activities.csv, id is the activity file name
+export type IntegrationStravaActivityMeta = {
+  id: string;
+  totalKm: number | undefined;
+  // Translated to the account language, e.g. "Spacer"
+  activityType: string | undefined;
+};
+
 export type IntegrationStravaActivity = {
   id: string;
   date_start: DateYYYYMMDD;

@@ -17,6 +17,10 @@ export const openStravaDB = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains(STRAVA_INDEXED_DB.STORE_ACTIVITIES)) {
         db.createObjectStore(STRAVA_INDEXED_DB.STORE_ACTIVITIES, { keyPath: 'id' });
       }
+
+      if (!db.objectStoreNames.contains(STRAVA_INDEXED_DB.STORE_META)) {
+        db.createObjectStore(STRAVA_INDEXED_DB.STORE_META, { keyPath: 'id' });
+      }
     };
 
     request.onsuccess = () => {
