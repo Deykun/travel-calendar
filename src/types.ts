@@ -28,6 +28,8 @@ export type MetadataTrip = {
   from: DateYYYYMMDD;
   to: DateYYYYMMDD;
   days: number;
+  // Only for trips merged from multiple sources (e.g. Strava activities) - ids of all of them
+  sourceIds?: string[];
 };
 
 export type Flag = {

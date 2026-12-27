@@ -88,6 +88,7 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
             from: item.date_start,
             to: item.date_end,
             days: dates.length,
+            sourceIds: item.sourceIds,
           };
         }
 

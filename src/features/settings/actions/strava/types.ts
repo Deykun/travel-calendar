@@ -10,6 +10,8 @@ export type IntegrationStravaActivityMeta = {
 
 export type IntegrationStravaActivity = {
   id: string;
+  // Only for merged activities - ids of all activities it was merged from (own id included)
+  sourceIds?: string[];
   date_start: DateYYYYMMDD;
   date_end: DateYYYYMMDD;
   place: string;
