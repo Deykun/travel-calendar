@@ -90,3 +90,20 @@ export const getCountryCodeFromStringIfPossible = (textToCheck: string | undefin
 
   return '';
 };
+
+type Coordinates = { latitude: number; longitude: number };
+
+const EARTH_RADIUS_KM = 6371;
+
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+// Haversine - great-circle distance
+export const getDistanceInKm = (from: Coordinates, to: Coordinates): number => {
+  const a =
+    Math.sin(toRadians(to.latitude - from.latitude) / 2) ** 2 +
+    Math.cos(toRadians(from.latitude)) *
+      Math.cos(toRadians(to.latitude)) *
+      Math.sin(toRadians(to.longitude - from.longitude) / 2) ** 2;
+
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+};

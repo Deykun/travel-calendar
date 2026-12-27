@@ -6,6 +6,7 @@ import type { ParseFileMode } from './utils/build-activity';
 import { STRAVA_ALLOWED_FORMATS } from './utils/constants';
 import { getFileFormat } from './utils/read-file-content';
 import { readStravaFile } from './utils/read-strava-file';
+import { saveActivityToIndexedDB } from './utils/saveActivityToIndexedDB';
 
 export const parseStravaFiles = async (files: File[], mode: ParseFileMode): Promise<IntegrationStravaActivity[]> => {
   const filesToParse = files.filter((file) => STRAVA_ALLOWED_FORMATS.includes(getFileFormat(file?.name ?? '')));
@@ -34,6 +35,12 @@ export const parseStravaFiles = async (files: File[], mode: ParseFileMode): Prom
             }
 
             if (activity) {
+              try {
+                await saveActivityToIndexedDB(activity);
+              } catch (error) {
+                // Save failure shouldn't reject the activity
+                console.warn(`IndexedDB save error: ${file.name}`, error);
+              }
               activities.push(activity);
             }
             stravaAddFile(activity ? 'processed' : 'rejected');

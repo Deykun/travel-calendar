@@ -16,4 +16,15 @@ export type IntegrationStravaActivity = {
         }
       | undefined;
   };
+  meta: {
+    totalKm: number | undefined;
+    // only calculated together with fractions
+    totalKmRaw?: number;
+    activityType?: string;
+    fractionByDateByCountry: {
+      [date: DateYYYYMMDD]: {
+        [country: string]: number;
+      };
+    };
+  };
 };
