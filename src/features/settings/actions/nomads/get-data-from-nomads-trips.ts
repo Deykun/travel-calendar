@@ -85,6 +85,7 @@ export const getDataFromNomadsTrips = (items: IntegrationNomadsTrip[]): Response
               countriesUnlockedThisDay: [],
               placeKeys: [],
               tripsKeys: [],
+              distanceByCountryByActivity: {},
             };
           }
 

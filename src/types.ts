@@ -19,6 +19,10 @@ export type MetadataDay = {
   countriesUnlockedThisDay: string[];
   placeKeys: string[];
   tripsKeys: string[];
+  // Km, "all" is always there (0 without distance), activity types only when known, e.g. { pl: { all: 12, bike: 12 } }
+  distanceByCountryByActivity: {
+    [countryCode: string]: ({ all: number } & { [activityType: string]: number }) | undefined;
+  };
 };
 
 export type MetadataTrip = {

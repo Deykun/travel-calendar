@@ -7,6 +7,7 @@ import { getDateRange, getDateWithoutYear, stringDateToObject } from '../../../.
 import type { DataStoreState } from '../../stores/useDateStore';
 import { getPlaceKey } from '../../utils/get-place-key';
 import type { IntegrationStravaActivity } from './types';
+import { getStackWithDistance } from './utils/data/get-stack-with-distance';
 
 export type IntegrationNomadsTrip = {
   id: string;
@@ -102,6 +103,7 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
               countriesUnlockedThisDay: [],
               placeKeys: [],
               tripsKeys: [],
+              distanceByCountryByActivity: {},
             };
           }
 
@@ -144,6 +146,8 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
             stack.dataByDay[date].placeKeys.push(placeKey);
           }
         });
+
+        stack = getStackWithDistance(stack, item);
 
         return stack;
       },
