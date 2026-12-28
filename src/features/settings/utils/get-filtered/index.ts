@@ -18,7 +18,6 @@ import type { StackByDay, StackByMonth } from './types';
 export const getFiltered = (
   dataByDay: DataStoreState['dataByDay'],
 ): Pick<FiltersStoreState, 'filtered' | 'general'> => {
-  console.info('Filtering...');
   const { activeFilters } = useFiltersStore.getState();
 
   const dataByDateSorted = Object.keys(dataByDay).sort() as DateYYYYMMDD[];
