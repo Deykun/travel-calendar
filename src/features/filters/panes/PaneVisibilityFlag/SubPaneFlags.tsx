@@ -33,7 +33,6 @@ export function SubPaneFlags({ subtitleClassName }: Props) {
           <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('preferences.shouldShowFlags')}</div>
         </Checkbox>
       </Pane.List>
-
       <Pane.Subtitle className="mt-3">{t('preferences.flagDisplayMode.title')}</Pane.Subtitle>
       <Pane.List>
         {displayModes.map((mode) => (
@@ -47,7 +46,6 @@ export function SubPaneFlags({ subtitleClassName }: Props) {
           </Radiobox>
         ))}
       </Pane.List>
-
       <Pane.Subtitle className="mt-3">{t('preferences.flagsSortBy.title')}</Pane.Subtitle>
       <Pane.List>
         <Radiobox

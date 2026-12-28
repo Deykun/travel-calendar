@@ -4,7 +4,7 @@ import { devtools, persist } from 'zustand/middleware';
 import type { MonthNumber } from '@/features/calendar/types';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { getFiltered } from '@/features/settings/utils/get-filtered';
-import type { DateMMDD, DateYYYYMMDD } from '@/types';
+import type { DateMMDD, DateYYYYMMDD, DistanceByActivity } from '@/types';
 
 export type SummaryDay = {
   dayKey: DateMMDD;
@@ -19,6 +19,8 @@ export type SummaryDay = {
   totalDays: number;
   totalDaysAbroad: number;
   totalUnlockedCountries: number;
+  // Km without home countries, summed across years
+  totalDistanceByActivityType: DistanceByActivity;
 };
 
 type SummaryMonth = {
@@ -29,6 +31,8 @@ type SummaryMonth = {
   };
   activeDays: DateMMDD[];
   total: number;
+  // Km without home countries, summed across years
+  totalDistanceByActivityType: DistanceByActivity;
 };
 
 export type SummaryYear = {
@@ -78,6 +82,10 @@ export type FiltersStoreState = {
       maxCountriesInDay: number;
       maxCountriesUnlockedInDay: number;
       maxYearsAbroadInDay: number;
+      // Km without home countries
+      totalDistanceByActivityType: DistanceByActivity;
+      // The highest day total of each activity type, they can come from different days
+      maxTotalDistanceInDayByActivityType: DistanceByActivity;
       activeDays: DateMMDD[];
       countriesCodes: string[];
       countriesCodesByYear: {
@@ -135,6 +143,8 @@ const emptyStore: FiltersStoreState = {
       maxCountriesInDay: 0,
       maxCountriesUnlockedInDay: 0,
       maxYearsAbroadInDay: 0,
+      totalDistanceByActivityType: { all: 0 },
+      maxTotalDistanceInDayByActivityType: { all: 0 },
       activeDays: [],
       countriesUnlocked: [],
       countriesCodes: [],

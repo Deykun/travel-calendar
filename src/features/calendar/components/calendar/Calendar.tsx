@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCounterShouldShowFilter } from '@/features/filters/hooks/useCounterShouldShowFilter';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
 import usePreferencesStore, { type CounterShowOption } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
@@ -20,6 +21,7 @@ const titleByCountryShouldShow: Record<CounterShowOption, string> = {
   numberOfUnlockedCountries: 'summary.numberOfUnlockedCountries',
   yearOfUnlocking: 'summary.yearOfUnlocking',
   lastYearAbroad: 'summary.lastYearAbroad',
+  totalDistance: 'summary.totalDistance',
 };
 
 export const Calendar = ({ className }: Props) => {
@@ -30,17 +32,24 @@ export const Calendar = ({ className }: Props) => {
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
   const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
 
-  const title = useMemo(() => {
+  const counterShouldShowFilter = useCounterShouldShowFilter();
+
+  const { title, subtitle } = useMemo((): { title: string; subtitle?: string } => {
     if (!shouldShowNumber) {
-      return 'summary.abroad';
+      return { title: 'summary.abroad' };
     }
 
     if (counterShouldShow === 'yearsAbroad' && fromYear === toYear) {
-      return 'summary.abroad';
+      return { title: 'summary.abroad' };
     }
 
-    return titleByCountryShouldShow[counterShouldShow];
-  }, [counterShouldShow, fromYear, shouldShowNumber, toYear]);
+    if (counterShouldShow === 'totalDistance' && counterShouldShowFilter !== 'all') {
+      // Activity types come from the data, they aren't translated
+      return { title: titleByCountryShouldShow[counterShouldShow], subtitle: counterShouldShowFilter };
+    }
+
+    return { title: titleByCountryShouldShow[counterShouldShow] };
+  }, [counterShouldShow, counterShouldShowFilter, fromYear, shouldShowNumber, toYear]);
 
   if (dataStatus !== 'ready') {
     return null;
@@ -48,7 +57,17 @@ export const Calendar = ({ className }: Props) => {
 
   return (
     <>
-      <h2 className={cn(classNamesLayoutPx, 'text-center', 'text-2xl text-white font-semibold mb-6')}>{t(title)}</h2>
+      <div className={cn(classNamesLayoutPx, 'text-center', 'mb-6')}>
+        <h2 className="text-2xl text-white font-semibold">
+          {t(title)}
+          {subtitle && (
+            <>
+              {': '}
+              <span className="text-[#d8da51]">{subtitle}</span>
+            </>
+          )}
+        </h2>
+      </div>
       <div className={cn(classNamesLayoutGap, classNamesLayoutPx, classNamesLayoutGrid, className)}>
         {DAYS_GROUPED_BY_MONTHS.map((month) => (
           <Month key={month.monthNumber} month={month} />

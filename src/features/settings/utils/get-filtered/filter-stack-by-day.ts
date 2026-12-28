@@ -4,6 +4,7 @@ import { isBefore } from 'date-fns/isBefore';
 import type { FiltersStoreState } from '@/features/filters/stores/useFilterStore';
 import type { DateYYYYMMDD } from '@/types';
 import { mergeUnique } from '@/utils/array';
+import { addDistanceByActivity } from '@/utils/distance';
 
 import { getDateWithoutYear, getIsFuture, stringDateToObject } from '../../../../utils/date';
 import type { DataStoreState } from '../../stores/useDateStore';
@@ -79,8 +80,20 @@ export const filterStackByDay = (
       totalDays: 0,
       totalDaysAbroad: 0,
       totalUnlockedCountries: 0,
+      totalDistanceByActivityType: { all: 0 },
     };
   }
+
+  const { totalDistanceByActivityType } = stack.summaryByDay[dayWithoutYear];
+
+  // Days persisted before tracking distances don't have it
+  Object.entries(dataDay.distanceByCountryByActivity ?? {}).forEach(([countryCode, distanceByActivity]) => {
+    if (!distanceByActivity || homeCountriesCodes.includes(countryCode)) {
+      return;
+    }
+
+    addDistanceByActivity(totalDistanceByActivityType, distanceByActivity);
+  });
 
   stack.summaryByDay[dayWithoutYear].totalDays += 1;
   if (filteredCountriesForDay.length > 0) {

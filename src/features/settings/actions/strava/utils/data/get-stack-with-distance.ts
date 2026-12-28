@@ -1,15 +1,10 @@
 import type { DataStoreState } from '@/features/settings/stores/useDateStore';
 import { getDateRange } from '@/utils/date';
-import { roundWithPrecision } from '@/utils/math';
+import { addKm } from '@/utils/distance';
 
 import type { IntegrationStravaActivity } from '../../types';
 
 type Stack = Pick<DataStoreState, 'dataByDay' | 'totalKmByActivityType' | 'totalKmByCountryByActivityType'>;
-
-// Meters are enough, keeps float noise out of the persisted store
-const KM_PRECISION = 3;
-
-const addKm = (current: number | undefined, km: number) => roundWithPrecision((current ?? 0) + km, KM_PRECISION);
 
 // Every country of the item gets { all: 0 } on item's days, km are added only when the item has distance (activities.csv).
 // The same km go to the totals of the stack (all & by country), so they always match the sum of days.

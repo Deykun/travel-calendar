@@ -5,6 +5,7 @@ import type { PanelFrom } from '@/components/flag-hover/FlagHoverPanel';
 import { FlagStack } from '@/components/flag-stack/FlagStack';
 import IconPlus from '@/components/icons/IconPlus';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
+import { useCounterShouldShowFilter } from '@/features/filters/hooks/useCounterShouldShowFilter';
 import { useFlagsSimple } from '@/features/filters/hooks/useFlagsSimple';
 import { useIsDifferenceDay } from '@/features/filters/hooks/useIsDifferenceDay';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
@@ -12,6 +13,7 @@ import useFiltersStore from '@/features/filters/stores/useFilterStore';
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
 import { closeSidebar, openSidebar, useSidebarStore } from '@/features/sidebar/stores/useSidebarStore';
 import type { DateMMDD } from '@/types';
+import { getDayValueFromKm, getShortKmLabel } from '@/utils/distance';
 import { EMPTY_ARRAY } from '@/utils/empty';
 import { cn } from '@/utils/tailwind';
 
@@ -43,6 +45,11 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   );
   const countriesUnlockedThisDay = useFiltersStore(
     (store) => store.filtered.summaryByDay[dayKey]?.countriesUnlockedThisDay || EMPTY_ARRAY,
+  );
+  const counterShouldShowFilter = useCounterShouldShowFilter();
+  // Filtered data persisted before tracking distances doesn't have it
+  const totalDistance = useFiltersStore(
+    (store) => store.filtered.summaryByDay[dayKey]?.totalDistanceByActivityType?.[counterShouldShowFilter] || 0,
   );
   const yearOfUnlocking = useFiltersStore((store) => store.general.yearOfUnlockingByDateMMDD[dayKey]);
 
@@ -134,6 +141,24 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
       };
     }
 
+    if (counterShouldShow === 'totalDistance') {
+      if (totalDistance > 0) {
+        return {
+          total: getDayValueFromKm(totalDistance),
+          shouldShowAllNumbers: true,
+          visualTotal: getShortKmLabel(totalDistance),
+        };
+      }
+
+      // Days without distance are still marked when there was a country
+      return {
+        // total: countriesCodes.length > 0 ? HAS_ZERO_BUT_PRESENT : 0,
+        total: 0,
+        shouldShowAllNumbers: false,
+        visualTotal: undefined,
+      };
+    }
+
     return {
       total: countriesCodes.length,
       shouldShowAllNumbers: false,
@@ -147,6 +172,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
     indexInSortingByUnlocking,
     shouldShowNumber,
     toYear,
+    totalDistance,
     totalUnlockedCountries,
     yearOfUnlocking,
     yearsAbroad.length,

@@ -1,12 +1,14 @@
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
+import { getDayValueFromKm } from '@/utils/distance';
 
 import useFiltersStore from '../stores/useFilterStore';
+import { useCounterShouldShowFilter } from './useCounterShouldShowFilter';
 import { useTimeRange } from './useRange';
 
-// TODO: cache in store at some point
 export const useMaxTotal = () => {
   const { fromYear, toYear } = useTimeRange({ shouldUseDataFrom: true });
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
+  const counterShouldShowFilter = useCounterShouldShowFilter();
 
   const maxTotal = useFiltersStore((store) => {
     if (counterShouldShow === 'numberOfCountries') {
@@ -27,6 +29,13 @@ export const useMaxTotal = () => {
 
     if (counterShouldShow === 'numberOfUnlockedCountries') {
       return store.filtered.summary.maxCountriesUnlockedInDay;
+    }
+
+    if (counterShouldShow === 'totalDistance') {
+      // Same value as the day gets, filtered data persisted before tracking distances doesn't have it
+      return getDayValueFromKm(
+        store.filtered.summary.maxTotalDistanceInDayByActivityType?.[counterShouldShowFilter] || 0,
+      );
     }
 
     return store.filtered.summary.maxYearsAbroadInDay;
