@@ -24,7 +24,7 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
   // "all" & activity types from the data, only "all" is translated
   const activityTypes = Object.keys(totalKmByActivityType ?? {});
-  const shouldShowActivityTypes = counterShouldShow === 'totalDistance' && activityTypes.length > 1;
+  const isActivityTypesActive = counterShouldShow === 'totalDistance';
   // Activity types without distance in the active filters (home countries, dates) are disabled
   const maxTotalDistanceInDayByActivityType = useFiltersStore(
     (store) => store.filtered.summary.maxTotalDistanceInDayByActivityType,
@@ -75,15 +75,19 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
             <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
           </div>
         </Radiobox>
-        {shouldShowActivityTypes && (
-          <Pane.List className="ml-8">
+      </Pane.List>
+      {/* 2 because - all and activity type are one */}
+      {activityTypes.length > 2 && (
+        <>
+          <Pane.Subtitle className="mt-3">{t('summary.totalDistance.activityTypes')}</Pane.Subtitle>
+          <Pane.List>
             {activityTypes.map((activityType) => (
               <Radiobox
                 key={activityType}
                 classNameChildren="overflow-hidden"
                 isActive={counterShouldShowFilter === activityType}
                 onChange={() => setCounterShouldShowFilter(activityType)}
-                isDisabled={!maxTotalDistanceInDayByActivityType?.[activityType]}
+                isDisabled={!isActivityTypesActive || !maxTotalDistanceInDayByActivityType?.[activityType]}
               >
                 <span className="whitespace-nowrap text-ellipsis overflow-hidden">
                   {activityType === 'all' ? t('common.all') : activityType}
@@ -94,8 +98,8 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
               </Radiobox>
             ))}
           </Pane.List>
-        )}
-      </Pane.List>
+        </>
+      )}
     </>
   );
 }

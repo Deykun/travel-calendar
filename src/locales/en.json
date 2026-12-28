@@ -44,6 +44,7 @@
   "summary.numberOfUnlockedCountries": "First day in a country",
   "summary.totalDistance": "Total distance in km",
   "summary.totalDistance.tip": "Based on your Strava activities.",
+  "summary.totalDistance.activityTypes": "Total distance for",
   "summary.km": "{{value}} km",
   "summary.maxCountriesInDay": "Most countries in 1 day",
   "summary.maxYearsAbroadInDay": "Most years in 1 day",
