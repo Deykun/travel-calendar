@@ -6,7 +6,7 @@ import type { DateYYYYMMDD, DistanceByActivity } from '@/types';
 import { mergeUnique } from '@/utils/array';
 import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
-import { getDateWithoutYear, getIsFuture, stringDateToObject } from '../../../../utils/date';
+import { getDateWithoutYear, getIsFuture, getMonthWithoutDay, stringDateToObject } from '../../../../utils/date';
 import type { DataStoreState } from '../../stores/useDateStore';
 import { closeCurrentStreak, extendCurrentStreak } from './core/streaks';
 import { extendYearSummary } from './core/year-summary';
@@ -100,6 +100,10 @@ export const filterStackByDay = (
     stack.summaryByDay[dayWithoutYear].maxDistanceInOneDayByActivityType,
     distanceByActivityType,
   );
+
+  const monthNumber = getMonthWithoutDay(dayWithoutYear);
+  const totalDistanceByActivityTypeByYear = (stack.totalDistanceByActivityTypeByYearByMonth[monthNumber] ??= {});
+  addDistanceByActivity((totalDistanceByActivityTypeByYear[year] ??= { all: 0 }), distanceByActivityType);
 
   stack.summaryByDay[dayWithoutYear].totalDays += 1;
   if (filteredCountriesForDay.length > 0) {

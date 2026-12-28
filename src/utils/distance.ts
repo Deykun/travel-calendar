@@ -16,7 +16,9 @@ export const getShortKmLabel = (km: number) => {
   }
 
   if (roundedKm >= 1000) {
-    return `${Math.round(roundedKm / 1000)}k`;
+    const thousands = roundedKm / 1000;
+
+    return `${roundWithPrecision(thousands, thousands < 100 ? 1 : 0)}k`;
   }
 
   return String(roundedKm);

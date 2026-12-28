@@ -1,19 +1,21 @@
 import { getDaysInMonth } from '@/features/calendar/utils/get-days';
 import type { FiltersStoreState, SummaryDay } from '@/features/filters/stores/useFilterStore';
+import type { DistanceByActivity } from '@/types';
 import { mergeUnique, mergeUniqueAndSort } from '@/utils/array';
 import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
 import { getMonthWithoutDay } from '../../../../utils/date';
-import type { StackByMonth } from './types';
+import type { StackByDay, StackByMonth } from './types';
 
 type FilterStackByMonthParams = {
   activeFilters: FiltersStoreState['activeFilters'];
+  totalDistanceByActivityTypeByYearByMonth: StackByDay['totalDistanceByActivityTypeByYearByMonth'];
 };
 
 export const filterStackByMonth = (
   stack: StackByMonth,
   summaryDay: SummaryDay,
-  { activeFilters }: FilterStackByMonthParams,
+  { activeFilters, totalDistanceByActivityTypeByYearByMonth }: FilterStackByMonthParams,
 ): StackByMonth => {
   const { homeCountriesCodes } = activeFilters;
 
@@ -24,6 +26,12 @@ export const filterStackByMonth = (
   const monthNumber = getMonthWithoutDay(summaryDay.dayKey);
 
   if (!stack.summaryByMonth[monthNumber]) {
+    const maxDistanceInOneYearByActivityType: DistanceByActivity = { all: 0 };
+
+    Object.values(totalDistanceByActivityTypeByYearByMonth[monthNumber] ?? {}).forEach((distanceByActivity) => {
+      setMaxDistanceByActivity(maxDistanceInOneYearByActivityType, distanceByActivity);
+    });
+
     stack.summaryByMonth[monthNumber] = {
       monthNumber,
       countriesCodes: [],
@@ -31,12 +39,18 @@ export const filterStackByMonth = (
       activeDays: [],
       total: getDaysInMonth(monthNumber),
       totalDistanceByActivityType: { all: 0 },
+      maxDistanceInOneYearByActivityType,
+      maxDistanceInOneDayByActivityType: { all: 0 },
     };
   }
 
   addDistanceByActivity(
     stack.summaryByMonth[monthNumber].totalDistanceByActivityType,
     summaryDay.totalDistanceByActivityType,
+  );
+  setMaxDistanceByActivity(
+    stack.summaryByMonth[monthNumber].maxDistanceInOneDayByActivityType,
+    summaryDay.maxDistanceInOneDayByActivityType,
   );
 
   if (

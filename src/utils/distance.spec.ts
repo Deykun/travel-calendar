@@ -29,9 +29,19 @@ describe('getShortKmLabel', () => {
     expect(getShortKmLabel(999.4)).toBe('999');
   });
 
-  it('shortens thousands', () => {
+  it('shortens thousands with one decimal', () => {
     expect(getShortKmLabel(999.6)).toBe('1k');
-    expect(getShortKmLabel(2400)).toBe('2k');
+    expect(getShortKmLabel(2400)).toBe('2.4k');
+    expect(getShortKmLabel(13000)).toBe('13k');
+    expect(getShortKmLabel(13849)).toBe('13.8k');
+    expect(getShortKmLabel(15750)).toBe('15.8k');
+  });
+
+  it('drops the decimal from 100k', () => {
+    expect(getShortKmLabel(99949)).toBe('99.9k');
+    expect(getShortKmLabel(99950)).toBe('100k');
+    expect(getShortKmLabel(100400)).toBe('100k');
+    expect(getShortKmLabel(123600)).toBe('124k');
   });
 });
 
