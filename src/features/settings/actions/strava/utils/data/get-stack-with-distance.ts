@@ -1,10 +1,13 @@
 import type { DataStoreState } from '@/features/settings/stores/useDateStore';
 import { getDateRange } from '@/utils/date';
-import { addKm } from '@/utils/distance';
+import { addKm, setMaxDistanceByActivity } from '@/utils/distance';
 
 import type { IntegrationStravaActivity } from '../../types';
 
-type Stack = Pick<DataStoreState, 'dataByDay' | 'totalKmByActivityType' | 'totalKmByCountryByActivityType'>;
+type Stack = Pick<
+  DataStoreState,
+  'dataByDay' | 'totalKmByActivityType' | 'totalKmByCountryByActivityType' | 'maxKmInOneDayByCountryByActivityType'
+>;
 
 export const getStackWithDistance = <T extends Stack>(stack: T, item: IntegrationStravaActivity): T => {
   const { totalKm, activityType, fractionByDateByCountry } = item.meta;
@@ -19,6 +22,7 @@ export const getStackWithDistance = <T extends Stack>(stack: T, item: Integratio
     item.country_codes.forEach((countryCode) => {
       const distanceByActivity = (day.distanceByCountryByActivity[countryCode] ??= { all: 0 });
       const totalKmByActivityType = (stack.totalKmByCountryByActivityType[countryCode] ??= { all: 0 });
+      const maxKmInOneDayByActivityType = (stack.maxKmInOneDayByCountryByActivityType[countryCode] ??= { all: 0 });
       const km = (totalKm ?? 0) * (fractionByDateByCountry[date]?.[countryCode] ?? 0);
 
       if (km <= 0) {
@@ -32,6 +36,8 @@ export const getStackWithDistance = <T extends Stack>(stack: T, item: Integratio
           kmByActivity[activityType] = addKm(kmByActivity[activityType], km);
         }
       });
+
+      setMaxDistanceByActivity(maxKmInOneDayByActivityType, distanceByActivity);
     });
   });
 

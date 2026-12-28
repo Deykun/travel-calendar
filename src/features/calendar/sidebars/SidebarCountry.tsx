@@ -34,6 +34,10 @@ const sidebarStyles = cn('rounded-lg', 'p-4', 'bg-black border border-[#2b2b27]'
 
 export const SidebarCountry = ({ className, countryCode }: Props) => {
   const unlockingDate = useDataStore((store) => store.unlockingDateByCountry[countryCode]);
+  const totalKm = useDataStore((store) => Math.round(store.totalKmByCountryByActivityType[countryCode]?.all || 0));
+  const maxKmInOneDay = useDataStore((store) =>
+    Math.round(store.maxKmInOneDayByCountryByActivityType[countryCode]?.all || 0),
+  );
   const tripsByKey = useDataStore((store) => store.tripsByKey);
   const placesByKey = useDataStore((store) => store.placesByKey);
   const maxDaysStreaks = useFiltersStore((store) => store.filtered.streaks.regular.maxDays);
@@ -118,12 +122,26 @@ export const SidebarCountry = ({ className, countryCode }: Props) => {
           </div>
         </div>
       </div>
-      {unlockingDate && (
-        <p className={cn('text-center mt-6 text-[10px]')}>
-          {t('summary.firstTimeInCountry')}{' '}
-          <TextDateRange className={cn('text-white text-[10px]')} from={unlockingDate} to={undefined} />
-        </p>
-      )}
+      <div className={cn('flex flex-col gap-1.5 mt-6 empty:hidden', 'text-center text-[10px]')}>
+        {unlockingDate && (
+          <p>
+            {t('summary.firstTimeInCountry')}{' '}
+            <TextDateRange className={cn('text-white text-[10px]')} from={unlockingDate} to={undefined} />
+          </p>
+        )}
+        {totalKm > 0 && (
+          <p>
+            {t('summary.totalDistanceInCountry')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: totalKm })}</span>
+          </p>
+        )}
+        {maxKmInOneDay > 0 && (
+          <p>
+            {t('summary.totalDistanceInOneDayInCountry')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: maxKmInOneDay })}</span>
+          </p>
+        )}
+      </div>
       <div className={cn('grid grid-cols-4 gap-2 mt-4', 'text-center')}>
         {DAYS_GROUPED_BY_MONTHS_BY_DAYS_IN_YEAR[daysInYear].map((month) => (
           <div key={month.monthNumber} className={cn('p-1.5 rounded-sm')}>
