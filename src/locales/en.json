@@ -63,6 +63,8 @@
   "summary.firstTimeInCountry": "First time in the country",
   "summary.totalDistanceInCountry": "Total distance in the country",
   "summary.totalDistanceInOneDayInCountry": "Most km in 1 day in the country",
+  "summary.totalDistanceOnThisDay": "Total distance on this day",
+  "summary.totalDistanceInOneDayOnThisDay": "Most km on this day in 1 year",
   "preferences.dayNumber": "Day value",
   "preferences.flags": "Flags",
   "preferences.highlights": "Highlights",

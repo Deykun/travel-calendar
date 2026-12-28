@@ -72,6 +72,8 @@
   "summary.firstTimeInCountry": "Pierwszy raz w kraju",
   "summary.totalDistanceInCountry": "Przebyty dystans w kraju",
   "summary.totalDistanceInOneDayInCountry": "Rekord km w 1 dniu w kraju",
+  "summary.totalDistanceOnThisDay": "Przebyty dystans tego dnia",
+  "summary.totalDistanceInOneDayOnThisDay": "Rekord km tego dnia w 1 roku",
   "preferences.dayNumber": "Wartość dnia",
   "preferences.flags": "Flagi",
   "preferences.highlights": "Wyróżnienia",
