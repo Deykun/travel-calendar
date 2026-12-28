@@ -19,6 +19,7 @@ type Props = {
 export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
   const counterShouldShowFilter = useCounterShouldShowFilter();
+  const isStravaIntegration = useDataStore((store) => store.integration.type === 'activities');
   const totalKmByActivityType = useDataStore((store) => store.totalKmByActivityType);
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
   const activityTypes = Object.keys(totalKmByActivityType ?? {});
@@ -61,26 +62,30 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
         >
           <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.numberOfUnlockedCountries')}</div>
         </Radiobox>
-        <Radiobox
-          isActive={counterShouldShow === 'totalDistance'}
-          onChange={() => setCounterShouldShow('totalDistance')}
-          isDisabled={!hasDistance}
-        >
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>
-            {t('summary.totalDistance')}
-            <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
-          </div>
-        </Radiobox>
-        <Radiobox
-          isActive={counterShouldShow === 'totalDistanceInOneDay'}
-          onChange={() => setCounterShouldShow('totalDistanceInOneDay')}
-          isDisabled={!hasDistance}
-        >
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>
-            {t('summary.totalDistanceInOneDay')}
-            <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
-          </div>
-        </Radiobox>
+        {isStravaIntegration && (
+          <>
+            <Radiobox
+              isActive={counterShouldShow === 'totalDistance'}
+              onChange={() => setCounterShouldShow('totalDistance')}
+              isDisabled={!hasDistance}
+            >
+              <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+                {t('summary.totalDistance')}
+                <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
+              </div>
+            </Radiobox>
+            <Radiobox
+              isActive={counterShouldShow === 'totalDistanceInOneDay'}
+              onChange={() => setCounterShouldShow('totalDistanceInOneDay')}
+              isDisabled={!hasDistance}
+            >
+              <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+                {t('summary.totalDistanceInOneDay')}
+                <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
+              </div>
+            </Radiobox>
+          </>
+        )}
       </Pane.List>
       {/* 2 because - all and activity type are one */}
       {activityTypes.length > 2 && (

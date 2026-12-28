@@ -6,6 +6,7 @@ import { getActivitiesMetaFromIndexedDB } from '../database/getActivitiesMetaFro
 import { APP_VERSION, setIntegration } from '../stores/useDateStore';
 import { getDataFromStravaActivities } from './strava/get-data-from-strava-activities';
 import { parseStravaFiles } from './strava/parse-strava-files';
+import { stravaEndLoading, stravaSetProgress } from './strava/stores/useStravaIntegrationStore';
 import type { IntegrationStravaActivity, IntegrationStravaActivityMeta } from './strava/types';
 import { flattenActivities } from './strava/utils/flatten-activities';
 import { getHomeCountriesForStrava } from './strava/utils/get-home-countries-for-strava';
@@ -69,30 +70,37 @@ export const getDataFromStrava = async ({ files }: Params): Promise<FetchRespons
     return { isSuccess: false, reason: 'integration.errors.unableToFetch' };
   }
 
-  let activities: IntegrationStravaActivity[] = [];
-
   try {
-    await parseStravaFiles(files, 'preflight');
-    activities = await getActivitiesFromIndexedDB();
-  } catch (error) {
-    console.error('Failed to fetch data:', error);
+    let activities: IntegrationStravaActivity[] = [];
+
+    try {
+      await parseStravaFiles(files, 'preflight');
+
+      stravaSetProgress({ state: 'formatting', value: 0, total: 1 });
+      activities = await getActivitiesFromIndexedDB();
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+    }
+
+    if (activities.length === 0) {
+      return { isSuccess: false, reason: 'integration.errors.unableToFetch' };
+    }
+
+    let activitiesMeta: IntegrationStravaActivityMeta[] = [];
+
+    try {
+      activitiesMeta = await getActivitiesMetaFromIndexedDB();
+    } catch (error) {
+      console.warn('Failed to get activities meta:', error);
+    }
+
+    const activitiesToUse = flattenActivities({ activities, activitiesMeta });
+
+    setStoreWithActivities(activitiesToUse, { totalDataPoints: activities.length });
+
+    return { isSuccess: true };
+  } finally {
+    stravaSetProgress({ state: 'idle', name: '', value: 0, total: 1 });
+    stravaEndLoading();
   }
-
-  if (activities.length === 0) {
-    return { isSuccess: false, reason: 'integration.errors.unableToFetch' };
-  }
-
-  let activitiesMeta: IntegrationStravaActivityMeta[] = [];
-
-  try {
-    activitiesMeta = await getActivitiesMetaFromIndexedDB();
-  } catch (error) {
-    console.warn('Failed to get activities meta:', error);
-  }
-
-  const activitiesToUse = flattenActivities({ activities, activitiesMeta });
-
-  setStoreWithActivities(activitiesToUse, { totalDataPoints: activities.length });
-
-  return { isSuccess: true };
 };

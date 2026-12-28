@@ -19,13 +19,12 @@ const handleFiles = (files: File[]) => getDataFromStrava({ files });
 export function PaneIntegrationStrava() {
   const integration = useDataStore((store) => store.integration);
   const integrationStatus = useStravaIntegrationsStore((store) => store.status);
+  const integrationProgress = useStravaIntegrationsStore((store) => store.progress);
 
-  const isLoading = integrationStatus.state === 'loading';
+  const isLoading = integrationStatus === 'loading';
+  const isInProgress = integrationProgress.state !== 'idle';
 
   const { t } = useTranslation();
-
-  const shouldShowProgress =
-    integrationStatus.total > 0 && integrationStatus.total !== integrationStatus.processed + integrationStatus.rejected;
 
   return (
     <Pane id={SCROLL_TARGET.STRAVA}>
@@ -39,6 +38,7 @@ export function PaneIntegrationStrava() {
           'text-[#b3b3a8] text-sm',
           'tracking-wide leading-relaxed',
           '[&_a]:text-[#d8da51] [&_a]:hover:text-[#fcff4e] [&_a]:duration-500',
+          '[&_a]:border-b [&_a]:border-white',
         )}
       >
         <li>
@@ -52,13 +52,7 @@ export function PaneIntegrationStrava() {
           <small className="block text-xs opacity-60 mt-2">{t('integration.strava.step1Note')}</small>
         </li>
         <li>{t('integration.strava.step2')}</li>
-        <li
-          dangerouslySetInnerHTML={{
-            __html: t('integration.strava.step3', {
-              folder: '<span class="text-white">activities</span>',
-            }),
-          }}
-        />
+        <li>{t('integration.strava.step3')}</li>
       </ol>
       <label
         className={cn(
@@ -81,18 +75,22 @@ export function PaneIntegrationStrava() {
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           onChange={(event) => (event.target.files ? handleFiles(Array.from(event.target.files)) : undefined)}
           disabled={isLoading}
-          accept=".gpx,.fit,.gz,.csv"
+          accept=".gpx,.fit,.gz,.csv,.zip"
           type="file"
           multiple
         />
       </label>
-      {shouldShowProgress && (
+      {isInProgress && (
         <Progressbar
-          key={integrationStatus.startedAt}
-          value={integrationStatus.processed + integrationStatus.rejected}
-          total={integrationStatus.total}
-          startedAt={integrationStatus.startedAt}
-        />
+          key={integrationProgress.startedAt}
+          value={integrationProgress.value}
+          total={integrationProgress.total}
+          // Only parsing starts with startedAt, other phases would get a wrong estimate
+          startedAt={integrationProgress.state === 'parsing' ? integrationProgress.startedAt : undefined}
+        >
+          <span className="shrink-0 text-white">{t(`integration.strava.progress.${integrationProgress.state}`)}</span>
+          <span className="min-w-0 truncate text-[#b3b3a8]">{integrationProgress.name}</span>
+        </Progressbar>
       )}
       {integration.type === 'activities' && <IntegrationLastUpdate date={integration.lastUpdate} className="mt-2" />}
       <Pane.Footer>

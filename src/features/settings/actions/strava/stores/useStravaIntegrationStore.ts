@@ -2,21 +2,28 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
 export type StravaIntegrationsStoreState = {
-  status: {
-    state: 'idle' | 'loading' | 'ready';
+  status: 'idle' | 'loading' | 'ready';
+  progress: {
+    state: 'idle' | 'unzipping' | 'loading-countries-border' | 'parsing' | 'formatting';
+    name: string;
+    value: number;
+    // 1 when unknown
+    total: number;
     processed: number;
     rejected: number;
-    total: number;
     startedAt: number;
   };
 };
 
 const emptyStore: StravaIntegrationsStoreState = {
-  status: {
+  status: 'idle',
+  progress: {
     state: 'idle',
+    name: '',
+    value: 0,
+    total: 1,
     processed: 0,
     rejected: 0,
-    total: 0,
     startedAt: 0,
   },
 };
@@ -38,9 +45,10 @@ export const resetStravaIntegrationsStore = () => {
 
 export const stravaStartLoading = (params: { total: number }) => {
   useStravaIntegrationsStore.setState(() => ({
-    status: {
-      ...emptyStore.status,
-      state: 'loading',
+    status: 'loading',
+    progress: {
+      ...emptyStore.progress,
+      state: 'parsing',
       total: params.total,
       startedAt: Date.now(),
     },
@@ -49,19 +57,30 @@ export const stravaStartLoading = (params: { total: number }) => {
 
 export const stravaEndLoading = () => {
   useStravaIntegrationsStore.setState((state) => ({
-    status: {
-      ...state.status,
-      state: 'ready',
-      rejected: state.status.total - state.status.processed,
+    status: 'ready',
+    progress: {
+      ...state.progress,
+      state: 'idle',
+      rejected: state.progress.total - state.progress.processed,
     },
   }));
 };
 
 export const stravaAddFile = (type: 'processed' | 'rejected') => {
   useStravaIntegrationsStore.setState((state) => ({
-    status: {
-      ...state.status,
-      [type]: state.status[type] + 1,
+    progress: {
+      ...state.progress,
+      [type]: state.progress[type] + 1,
+      value: state.progress.value + 1,
+    },
+  }));
+};
+
+export const stravaSetProgress = (progress: Partial<StravaIntegrationsStoreState['progress']>) => {
+  useStravaIntegrationsStore.setState((state) => ({
+    progress: {
+      ...state.progress,
+      ...progress,
     },
   }));
 };
