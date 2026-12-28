@@ -1,5 +1,7 @@
 import pLimit from 'p-limit';
 
+import { saveActivityToIndexedDB } from '../../database/saveActivityToIndexedDB';
+import { isStravaActivitiesCsv, saveStravaActivitiesCsv } from './save-strava-activities-csv';
 import { stravaAddFile, stravaEndLoading, stravaStartLoading } from './stores/useStravaIntegrationStore';
 import type { IntegrationStravaActivity } from './types';
 import type { ParseFileMode } from './utils/build-activity';
@@ -8,6 +10,16 @@ import { getFileFormat } from './utils/read-file-content';
 import { readStravaFile } from './utils/read-strava-file';
 
 export const parseStravaFiles = async (files: File[], mode: ParseFileMode): Promise<IntegrationStravaActivity[]> => {
+  const activitiesCsv = files.find(isStravaActivitiesCsv);
+
+  if (activitiesCsv) {
+    try {
+      await saveStravaActivitiesCsv(activitiesCsv);
+    } catch (error) {
+      console.warn(`Meta save error: ${activitiesCsv.name}`, error);
+    }
+  }
+
   const filesToParse = files.filter((file) => STRAVA_ALLOWED_FORMATS.includes(getFileFormat(file?.name ?? '')));
 
   if (filesToParse.length === 0) {
@@ -34,6 +46,11 @@ export const parseStravaFiles = async (files: File[], mode: ParseFileMode): Prom
             }
 
             if (activity) {
+              try {
+                await saveActivityToIndexedDB(activity);
+              } catch (error) {
+                console.warn(`IndexedDB save error: ${file.name}`, error);
+              }
               activities.push(activity);
             }
             stravaAddFile(activity ? 'processed' : 'rejected');

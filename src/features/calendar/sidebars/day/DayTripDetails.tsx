@@ -63,6 +63,12 @@ export const DayTripDetails = ({ tripKey, showOnlyForCountryCode }: Props) => {
         >
           {t(`country.name.${trip.countryCode}`)}
         </button>
+        {trip.sourceIds && trip.sourceIds.length > 0 && (
+          <span className="text-[10px] tracking-wider">
+            {' | '}
+            {t('integration.activities', { count: trip.sourceIds.length })}
+          </span>
+        )}
       </div>
       <div className={cn('flex items-center gap-5')}>
         <TextDateRange

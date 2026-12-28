@@ -63,6 +63,8 @@ export const getDataFromNomads = async ({ username }: Params): Promise<FetchResp
       to: sortedDates.at(-1),
     },
     totalDaysByCountry,
+    totalKmByActivityType: { all: 0 },
+    totalKmByCountryByActivityType: {},
     daysByCountry,
     dataByDay,
     daysByCountryByMonthByYear,

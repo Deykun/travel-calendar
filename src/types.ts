@@ -13,12 +13,17 @@ export type MetadataPlace = {
   tripsKeys: string[];
 };
 
+export type DistanceByActivity = { all: number } & { [activityType: string]: number };
+
 export type MetadataDay = {
   date: DateYYYYMMDD;
   countriesCodes: string[];
   countriesUnlockedThisDay: string[];
   placeKeys: string[];
   tripsKeys: string[];
+  distanceByCountryByActivity: {
+    [countryCode: string]: DistanceByActivity | undefined;
+  };
 };
 
 export type MetadataTrip = {
@@ -28,6 +33,7 @@ export type MetadataTrip = {
   from: DateYYYYMMDD;
   to: DateYYYYMMDD;
   days: number;
+  sourceIds?: string[];
 };
 
 export type Flag = {

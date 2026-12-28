@@ -1,6 +1,6 @@
 import type { IntegrationStravaActivity } from '../types';
 import type { ParseFileMode } from './build-activity';
-import { getFileFormat, readFileBuffer, readFileText } from './read-file-content';
+import { getActivityId, getFileFormat, readFileBuffer, readFileText } from './read-file-content';
 import { isFitContent, parseFitContent } from './read-file-fit';
 import { isGpxContent, parseGpxContent } from './read-file-gpx';
 
@@ -10,6 +10,7 @@ export const readStravaFile = async (
   mode: ParseFileMode,
 ): Promise<IntegrationStravaActivity | undefined> => {
   const format = getFileFormat(file.name);
+  const id = getActivityId(file.name);
 
   if (format === 'gpx') {
     const content = await readFileText(file);
@@ -20,7 +21,7 @@ export const readStravaFile = async (
       return;
     }
 
-    return parseGpxContent(file.name, content, mode);
+    return parseGpxContent(id, content, mode);
   }
 
   if (format === 'fit') {
@@ -32,7 +33,7 @@ export const readStravaFile = async (
       return;
     }
 
-    return parseFitContent(file.name, buffer, mode);
+    return parseFitContent(id, buffer, mode);
   }
 
   console.warn(`Unsupported format "${format}": ${file.name}`);

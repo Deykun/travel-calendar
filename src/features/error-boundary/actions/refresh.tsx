@@ -1,22 +1,24 @@
 import { resetFilterStore } from '@/features/filters/stores/useFilterStore';
 import { resetPreferencesStore } from '@/features/preferences/stores/usePreferencesStore';
+import { removeStravaIndexedDB } from '@/features/settings/database/removeStravaIndexedDB';
 import { resetDataStore } from '@/features/settings/stores/useDateStore';
 
-export const refreshStore = () => {
+export const refreshStore = async () => {
   resetDataStore();
   resetFilterStore();
   resetPreferencesStore();
+  await removeStravaIndexedDB().catch(() => {});
 };
 
 const WAS_REFRESHED_KEY = 'TRAVEL_CALENDAR_WAS_REFRESHED';
 
-export const forceRefresh = () => {
+export const forceRefresh = async () => {
   if (sessionStorage.getItem(WAS_REFRESHED_KEY) === 'true') {
     return;
   }
 
   sessionStorage.setItem(WAS_REFRESHED_KEY, 'true');
-  refreshStore();
+  await refreshStore();
 
   setTimeout(() => {
     location.reload();

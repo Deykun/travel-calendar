@@ -7,6 +7,7 @@ import { getDateRange, getDateWithoutYear, stringDateToObject } from '../../../.
 import type { DataStoreState } from '../../stores/useDateStore';
 import { getPlaceKey } from '../../utils/get-place-key';
 import type { IntegrationStravaActivity } from './types';
+import { getStackWithDistance } from './utils/data/get-stack-with-distance';
 
 export type IntegrationNomadsTrip = {
   id: string;
@@ -25,7 +26,14 @@ type TotalDaysByCountry = {
 
 type Response = Pick<
   DataStoreState,
-  'placesByKey' | 'dataByDay' | 'tripsByKey' | 'daysByCountry' | 'daysByCountryByMonthByYear' | 'unlockingDateByCountry'
+  | 'placesByKey'
+  | 'dataByDay'
+  | 'tripsByKey'
+  | 'daysByCountry'
+  | 'daysByCountryByMonthByYear'
+  | 'unlockingDateByCountry'
+  | 'totalKmByActivityType'
+  | 'totalKmByCountryByActivityType'
 > & {
   totalDaysByCountry: TotalDaysByCountry;
 };
@@ -88,6 +96,7 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
             from: item.date_start,
             to: item.date_end,
             days: dates.length,
+            sourceIds: item.sourceIds,
           };
         }
 
@@ -101,6 +110,7 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
               countriesUnlockedThisDay: [],
               placeKeys: [],
               tripsKeys: [],
+              distanceByCountryByActivity: {},
             };
           }
 
@@ -144,6 +154,8 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
           }
         });
 
+        stack = getStackWithDistance(stack, item);
+
         return stack;
       },
       {
@@ -151,6 +163,8 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
         dataByDay: {},
         tripsByKey: {},
         totalDaysByCountry: {},
+        totalKmByActivityType: { all: 0 },
+        totalKmByCountryByActivityType: {},
         daysByCountry: {},
         daysByCountryByMonthByYear: {},
         unlockingDateByCountry: {},

@@ -9,7 +9,8 @@ export type CounterShowOption =
   | 'yearOfUnlocking'
   | 'lastYearAbroad'
   | 'numberOfUnlockedCountries'
-  | 'numberOfUnlockedCountries';
+  | 'totalDistance'
+  | 'totalDistanceInOneDay';
 
 export type FlagsSortOption = 'lastVisited' | 'rarest';
 
@@ -18,6 +19,7 @@ export type FlagsDisplayMode = 'single' | 'sharp' | 'blend';
 export type PreferencesStoreState = {
   calendar: {
     counterShouldShow: CounterShowOption;
+    counterShouldShowFilter: string;
     shouldCounterUseScale: boolean;
     shouldHighlightNewCountries: boolean;
   };
@@ -49,6 +51,7 @@ export type PreferencesStoreState = {
 const emptyStore: PreferencesStoreState = {
   calendar: {
     counterShouldShow: 'numberOfCountries',
+    counterShouldShowFilter: 'all',
     shouldCounterUseScale: false,
     shouldHighlightNewCountries: true,
   },
@@ -208,6 +211,15 @@ export const setCounterShouldShow = (value: CounterShowOption) => {
     calendar: {
       ...state.calendar,
       counterShouldShow: value,
+    },
+  }));
+};
+
+export const setCounterShouldShowFilter = (value: string) => {
+  usePreferencesStore.setState((state) => ({
+    calendar: {
+      ...state.calendar,
+      counterShouldShowFilter: value,
     },
   }));
 };

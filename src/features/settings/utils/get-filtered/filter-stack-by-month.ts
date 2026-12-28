@@ -1,6 +1,7 @@
 import { getDaysInMonth } from '@/features/calendar/utils/get-days';
 import type { FiltersStoreState, SummaryDay } from '@/features/filters/stores/useFilterStore';
 import { mergeUnique, mergeUniqueAndSort } from '@/utils/array';
+import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
 import { getMonthWithoutDay } from '../../../../utils/date';
 import type { StackByMonth } from './types';
@@ -18,6 +19,7 @@ export const filterStackByMonth = (
 
   stack.summary.totalDays += summaryDay.totalDays;
   stack.summary.totalDaysAbroad += summaryDay.totalDaysAbroad;
+  addDistanceByActivity(stack.summary.totalDistanceByActivityType, summaryDay.totalDistanceByActivityType);
 
   const monthNumber = getMonthWithoutDay(summaryDay.dayKey);
 
@@ -28,8 +30,14 @@ export const filterStackByMonth = (
       countriesCodesByYear: {},
       activeDays: [],
       total: getDaysInMonth(monthNumber),
+      totalDistanceByActivityType: { all: 0 },
     };
   }
+
+  addDistanceByActivity(
+    stack.summaryByMonth[monthNumber].totalDistanceByActivityType,
+    summaryDay.totalDistanceByActivityType,
+  );
 
   if (
     summaryDay.countriesCodes.filter((country) => homeCountriesCodes.includes(country) === false).length >
@@ -43,6 +51,12 @@ export const filterStackByMonth = (
   if (summaryDay.yearsAbroad.length > stack.summary.maxYearsAbroadInDay) {
     stack.summary.maxYearsAbroadInDay = summaryDay.yearsAbroad.length;
   }
+
+  setMaxDistanceByActivity(stack.summary.maxTotalDistanceInDayByActivityType, summaryDay.totalDistanceByActivityType);
+  setMaxDistanceByActivity(
+    stack.summary.maxDistanceInOneDayByActivityType,
+    summaryDay.maxDistanceInOneDayByActivityType,
+  );
 
   stack.summaryByMonth[monthNumber].countriesCodes = mergeUnique(
     stack.summaryByMonth[monthNumber].countriesCodes,

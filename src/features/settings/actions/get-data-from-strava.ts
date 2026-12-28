@@ -1,10 +1,12 @@
 import { setDateFilter, setHomeCountriesCodes } from '@/features/filters/stores/useFilterStore';
 import type { DateYYYYMMDD } from '@/types';
 
+import { getActivitiesFromIndexedDB } from '../database/getActivitiesFromIndexedDB';
+import { getActivitiesMetaFromIndexedDB } from '../database/getActivitiesMetaFromIndexedDB';
 import { APP_VERSION, setIntegration } from '../stores/useDateStore';
 import { getDataFromStravaActivities } from './strava/get-data-from-strava-activities';
 import { parseStravaFiles } from './strava/parse-strava-files';
-import type { IntegrationStravaActivity } from './strava/types';
+import type { IntegrationStravaActivity, IntegrationStravaActivityMeta } from './strava/types';
 import { flattenActivities } from './strava/utils/flatten-activities';
 import { getHomeCountriesForStrava } from './strava/utils/get-home-countries-for-strava';
 
@@ -23,6 +25,8 @@ const setStoreWithActivities = (
     placesByKey,
     tripsByKey,
     totalDaysByCountry,
+    totalKmByActivityType,
+    totalKmByCountryByActivityType,
     daysByCountry,
     daysByCountryByMonthByYear,
     unlockingDateByCountry,
@@ -44,6 +48,8 @@ const setStoreWithActivities = (
       to: sortedDates.at(-1),
     },
     totalDaysByCountry,
+    totalKmByActivityType,
+    totalKmByCountryByActivityType,
     daysByCountry,
     dataByDay,
     daysByCountryByMonthByYear,
@@ -64,7 +70,8 @@ export const getDataFromStrava = async ({ files }: Params): Promise<FetchRespons
   let activities: IntegrationStravaActivity[] = [];
 
   try {
-    activities = await parseStravaFiles(files, 'preflight');
+    await parseStravaFiles(files, 'preflight');
+    activities = await getActivitiesFromIndexedDB();
   } catch (error) {
     console.error('Failed to fetch data:', error);
   }
@@ -73,7 +80,15 @@ export const getDataFromStrava = async ({ files }: Params): Promise<FetchRespons
     return { isSuccess: false, reason: 'integration.errors.unableToFetch' };
   }
 
-  const activitiesToUse = flattenActivities(activities);
+  let activitiesMeta: IntegrationStravaActivityMeta[] = [];
+
+  try {
+    activitiesMeta = await getActivitiesMetaFromIndexedDB();
+  } catch (error) {
+    console.warn('Failed to get activities meta:', error);
+  }
+
+  const activitiesToUse = flattenActivities({ activities, activitiesMeta });
 
   setStoreWithActivities(activitiesToUse, { totalDataPoints: activities.length });
 

@@ -2,8 +2,9 @@ import { isAfter } from 'date-fns';
 import { isBefore } from 'date-fns/isBefore';
 
 import type { FiltersStoreState } from '@/features/filters/stores/useFilterStore';
-import type { DateYYYYMMDD } from '@/types';
+import type { DateYYYYMMDD, DistanceByActivity } from '@/types';
 import { mergeUnique } from '@/utils/array';
+import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
 import { getDateWithoutYear, getIsFuture, stringDateToObject } from '../../../../utils/date';
 import type { DataStoreState } from '../../stores/useDateStore';
@@ -79,8 +80,26 @@ export const filterStackByDay = (
       totalDays: 0,
       totalDaysAbroad: 0,
       totalUnlockedCountries: 0,
+      totalDistanceByActivityType: { all: 0 },
+      maxDistanceInOneDayByActivityType: { all: 0 },
     };
   }
+
+  const distanceByActivityType: DistanceByActivity = { all: 0 };
+
+  Object.entries(dataDay.distanceByCountryByActivity ?? {}).forEach(([countryCode, distanceByActivity]) => {
+    if (!distanceByActivity || homeCountriesCodes.includes(countryCode)) {
+      return;
+    }
+
+    addDistanceByActivity(distanceByActivityType, distanceByActivity);
+  });
+
+  addDistanceByActivity(stack.summaryByDay[dayWithoutYear].totalDistanceByActivityType, distanceByActivityType);
+  setMaxDistanceByActivity(
+    stack.summaryByDay[dayWithoutYear].maxDistanceInOneDayByActivityType,
+    distanceByActivityType,
+  );
 
   stack.summaryByDay[dayWithoutYear].totalDays += 1;
   if (filteredCountriesForDay.length > 0) {

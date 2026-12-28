@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
-import type { DateLike, DateMMDD, DateYYYYMMDD, MetadataDay, MetadataPlace, MetadataTrip } from '../../../types';
+import type {
+  DateLike,
+  DateMMDD,
+  DateYYYYMMDD,
+  DistanceByActivity,
+  MetadataDay,
+  MetadataPlace,
+  MetadataTrip,
+} from '../../../types';
 
 type DataStatus = 'missing' | 'ready';
 
@@ -22,6 +30,10 @@ export type DataStoreState = {
   };
   totalDaysByCountry: {
     [countryCode: string]: number;
+  };
+  totalKmByActivityType: DistanceByActivity;
+  totalKmByCountryByActivityType: {
+    [countryCode: string]: DistanceByActivity | undefined;
   };
   daysByCountry: {
     [countryCode: string]: DateMMDD[] | undefined;
@@ -49,7 +61,7 @@ export type DataStoreState = {
   };
 };
 
-export const APP_VERSION = '1.4.9';
+export const APP_VERSION = '1.5.0';
 
 const emptyStore: DataStoreState = {
   version: APP_VERSION,
@@ -65,6 +77,8 @@ const emptyStore: DataStoreState = {
     to: undefined,
   },
   totalDaysByCountry: {},
+  totalKmByActivityType: { all: 0 },
+  totalKmByCountryByActivityType: {},
   daysByCountry: {},
   daysByCountryByMonthByYear: {},
   unlockingDateByCountry: {},
