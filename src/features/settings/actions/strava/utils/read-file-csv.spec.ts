@@ -36,15 +36,15 @@ const getRow = ({ type = '', fileName = '', meters = '' }) => {
 const getCsv = (rows: string[]) => [getRow({ type: 'Rodzaj aktywności', fileName: 'Nazwa pliku' }), ...rows].join('\n');
 
 describe('parseActivitiesCsvContent', () => {
-  it('reads meta by column position, with file name as id', () => {
+  it('reads meta by column position, with activity id from file name', () => {
     const content = getCsv([
       getRow({ type: 'Spacer', fileName: 'activities/20549527046.gpx', meters: '2510.4' }),
-      getRow({ type: 'Jazda', fileName: 'activities/4651448156.fit.gz', meters: '40000.0' }),
+      getRow({ type: 'Jazda', fileName: 'activities/4651448156.FIT.gz', meters: '40000.0' }),
     ]);
 
     expect(parseActivitiesCsvContent(content)).toEqual([
       { id: '20549527046.gpx', totalKm: 2.5104, activityType: 'Spacer' },
-      { id: '4651448156.fit.gz', totalKm: 40, activityType: 'Jazda' },
+      { id: '4651448156.fit', totalKm: 40, activityType: 'Jazda' },
     ]);
   });
 

@@ -1,7 +1,11 @@
 const isGzFile = (file: File) => file.name.toLowerCase().endsWith('.gz');
 
+// Same id for a dropped file and its activities.csv row, packed or not: 'activities/4651448156.FIT.gz' -> '4651448156.fit'
+export const getActivityId = (fileName: string) =>
+  (fileName.split('/').at(-1) ?? '').toLowerCase().replace(/\.gz$/, '');
+
 // 'ride.fit.gz' -> 'fit', 'walk.GPX' -> 'gpx'
-export const getFileFormat = (fileName: string) => fileName.toLowerCase().replace(/\.gz$/, '').split('.').at(-1) ?? '';
+export const getFileFormat = (fileName: string) => getActivityId(fileName).split('.').at(-1) ?? '';
 
 // Decompresses *.gz (Strava exports .fit.gz / .gpx.gz) via browser-native DecompressionStream
 export const extractGzFile = (file: File): Promise<ArrayBuffer> => {

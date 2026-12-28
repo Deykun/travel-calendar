@@ -1,4 +1,5 @@
 import type { IntegrationStravaActivityMeta } from '../types';
+import { getActivityId } from './read-file-content';
 
 // Headers are translated to the account language, so columns are matched by position
 const ACTIVITIES_CSV_COLUMN = {
@@ -63,7 +64,7 @@ export const parseActivitiesCsvContent = (content: string): IntegrationStravaAct
   const [, ...rows] = parseCsv(content);
 
   return rows.flatMap((row) => {
-    const id = row[ACTIVITIES_CSV_COLUMN.FILE_NAME]?.split('/').at(-1);
+    const id = getActivityId(row[ACTIVITIES_CSV_COLUMN.FILE_NAME] ?? '');
 
     if (!id) {
       return [];
