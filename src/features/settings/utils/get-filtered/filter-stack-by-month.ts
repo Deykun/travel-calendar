@@ -34,7 +34,6 @@ export const filterStackByMonth = (
     };
   }
 
-  // Home countries are already filtered out in the day
   addDistanceByActivity(
     stack.summaryByMonth[monthNumber].totalDistanceByActivityType,
     summaryDay.totalDistanceByActivityType,

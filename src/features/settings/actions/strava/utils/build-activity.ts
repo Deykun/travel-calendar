@@ -72,7 +72,6 @@ export const buildActivity = async <T extends object>(
           }
         });
 
-        // point without time inherits the last seen date
         locatedPoints.push({ latitude, longitude, date: date_end, countries });
       }
     });
@@ -90,11 +89,9 @@ export const buildActivity = async <T extends object>(
 
   let checked = checkPoints(mode === 'preflight' ? getSpreadPoints(STRAVA_PREFLIGHT_POINTS_TO_CHECK) : rawPoints);
 
-  // More days or countries - the activity has to be divided between them
   const isFractionNeeded = checked.date_start !== checked.date_end || checked.visitedCountries.size > 1;
 
   if (isFractionNeeded && mode === 'preflight') {
-    // preflight points are too few for that
     checked = checkPoints(getSpreadPoints(STRAVA_FRACTION_POINTS_TO_CHECK));
   }
 

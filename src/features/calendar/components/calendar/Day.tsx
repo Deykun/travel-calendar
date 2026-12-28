@@ -47,7 +47,6 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
     (store) => store.filtered.summaryByDay[dayKey]?.countriesUnlockedThisDay || EMPTY_ARRAY,
   );
   const counterShouldShowFilter = useCounterShouldShowFilter();
-  // Filtered data persisted before tracking distances doesn't have it
   const distance = useFiltersStore((store) => {
     const summaryDay = store.filtered.summaryByDay[dayKey];
     const distanceByActivityType =
@@ -156,9 +155,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
         };
       }
 
-      // Days without distance are still marked when there was a country
       return {
-        // total: countriesCodes.length > 0 ? HAS_ZERO_BUT_PRESENT : 0,
         total: 0,
         shouldShowAllNumbers: false,
         visualTotal: undefined,

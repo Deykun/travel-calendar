@@ -2,7 +2,6 @@ import type { IntegrationStravaActivityMeta } from '../actions/strava/types';
 import { STRAVA_INDEXED_DB } from '../actions/strava/utils/constants';
 import { openStravaDB } from './openStravaDB';
 
-// Saves by activity id (file name), so meta matches the activity saved from that file. One transaction for all rows.
 export const saveActivitiesMetaToIndexedDB = async (metas: IntegrationStravaActivityMeta[]): Promise<void> => {
   const db = await openStravaDB();
 

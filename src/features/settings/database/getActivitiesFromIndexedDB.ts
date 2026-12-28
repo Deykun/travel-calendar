@@ -2,7 +2,6 @@ import type { IntegrationStravaActivity } from '../actions/strava/types';
 import { STRAVA_INDEXED_DB } from '../actions/strava/utils/constants';
 import { openStravaDB } from './openStravaDB';
 
-// Returns all saved activities, including the ones from previous imports.
 export const getActivitiesFromIndexedDB = async (): Promise<IntegrationStravaActivity[]> => {
   const db = await openStravaDB();
 

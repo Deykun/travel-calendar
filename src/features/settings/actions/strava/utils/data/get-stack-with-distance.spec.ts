@@ -123,9 +123,7 @@ describe('getStackWithDistance', () => {
       pl: { bike: 20, all: 20 },
       de: { bike: 30, all: 30 },
     });
-    // Sum of all days and countries
     expect(stack.totalKmByActivityType).toEqual({ bike: 100, all: 100 });
-    // Sum of all days by country
     expect(stack.totalKmByCountryByActivityType).toEqual({
       pl: { bike: 70, all: 70 },
       de: { bike: 30, all: 30 },

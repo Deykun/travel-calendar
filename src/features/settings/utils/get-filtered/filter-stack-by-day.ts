@@ -85,10 +85,8 @@ export const filterStackByDay = (
     };
   }
 
-  // Only this date, the summary of the day collects all years
   const distanceByActivityType: DistanceByActivity = { all: 0 };
 
-  // Days persisted before tracking distances don't have it
   Object.entries(dataDay.distanceByCountryByActivity ?? {}).forEach(([countryCode, distanceByActivity]) => {
     if (!distanceByActivity || homeCountriesCodes.includes(countryCode)) {
       return;

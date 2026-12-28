@@ -32,14 +32,12 @@ export const useMaxTotal = () => {
     }
 
     if (counterShouldShow === 'totalDistance') {
-      // Same value as the day gets, filtered data persisted before tracking distances doesn't have it
       return getDayValueFromKm(
         store.filtered.summary.maxTotalDistanceInDayByActivityType?.[counterShouldShowFilter] || 0,
       );
     }
 
     if (counterShouldShow === 'totalDistanceInOneDay') {
-      // Same value as the day gets, filtered data persisted before tracking it doesn't have it
       return getDayValueFromKm(
         store.filtered.summary.maxDistanceInOneDayByActivityType?.[counterShouldShowFilter] || 0,
       );

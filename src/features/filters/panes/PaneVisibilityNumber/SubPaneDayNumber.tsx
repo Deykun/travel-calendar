@@ -19,17 +19,13 @@ type Props = {
 export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
   const counterShouldShowFilter = useCounterShouldShowFilter();
-  // Data persisted before tracking distances doesn't have it
   const totalKmByActivityType = useDataStore((store) => store.totalKmByActivityType);
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
-  // "all" & activity types from the data, only "all" is translated
   const activityTypes = Object.keys(totalKmByActivityType ?? {});
   const isActivityTypesActive = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
-  // Activity types without distance in the active filters (home countries, dates) are disabled
   const maxTotalDistanceInDayByActivityType = useFiltersStore(
     (store) => store.filtered.summary.maxTotalDistanceInDayByActivityType,
   );
-  // Filtered data persisted before tracking distances doesn't have it
   const totalDistanceByActivityType = useFiltersStore((store) => store.filtered.summary.totalDistanceByActivityType);
 
   const { t } = useTranslation();

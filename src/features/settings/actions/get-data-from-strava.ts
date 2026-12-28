@@ -85,7 +85,6 @@ export const getDataFromStrava = async ({ files }: Params): Promise<FetchRespons
   try {
     activitiesMeta = await getActivitiesMetaFromIndexedDB();
   } catch (error) {
-    // Meta is optional, activities are used without it
     console.warn('Failed to get activities meta:', error);
   }
 

@@ -12,17 +12,13 @@ export type LocatedPoint = {
   countries: string[];
 };
 
-// Divides the activity by distance, all fractions sum to 1 (split evenly when there is no distance)
 export const getFractionByDateByCountry = (
   points: LocatedPoint[],
 ): { totalKmRaw: number; fractionByDateByCountry: FractionByDateByCountry } => {
   let totalKmRaw = 0;
-  // same shape as fractions, but km
   const kmByDateByCountry: FractionByDateByCountry = {};
 
-  // km shared evenly by point's countries (borders can overlap)
   const addKm = ({ date, countries }: LocatedPoint, km: number) => {
-    // no country, e.g. at sea - that part isn't divided
     if (!date || countries.length === 0) {
       return;
     }
@@ -39,7 +35,6 @@ export const getFractionByDateByCountry = (
     const km = previousPoint ? getDistanceInKm(previousPoint, point) : 0;
 
     totalKmRaw += km;
-    // each end of the segment gets half of it (first point is added with 0 km, so its country is never lost)
     addKm(point, km / 2);
 
     if (previousPoint) {

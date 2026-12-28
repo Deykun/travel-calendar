@@ -7,7 +7,6 @@ export const refreshStore = async () => {
   resetDataStore();
   resetFilterStore();
   resetPreferencesStore();
-  // A failed delete must not block the reset
   await removeStravaIndexedDB().catch(() => {});
 };
 

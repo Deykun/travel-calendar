@@ -13,7 +13,6 @@ export type MetadataPlace = {
   tripsKeys: string[];
 };
 
-// Km, "all" is always there (0 without distance), activity types only when known, e.g. { all: 12, bike: 12 }
 export type DistanceByActivity = { all: number } & { [activityType: string]: number };
 
 export type MetadataDay = {
@@ -22,7 +21,6 @@ export type MetadataDay = {
   countriesUnlockedThisDay: string[];
   placeKeys: string[];
   tripsKeys: string[];
-  // e.g. { pl: { all: 12, bike: 12 } }
   distanceByCountryByActivity: {
     [countryCode: string]: DistanceByActivity | undefined;
   };
@@ -35,7 +33,6 @@ export type MetadataTrip = {
   from: DateYYYYMMDD;
   to: DateYYYYMMDD;
   days: number;
-  // Only for trips merged from multiple sources (e.g. Strava activities) - ids of all of them
   sourceIds?: string[];
 };
 

@@ -8,10 +8,8 @@ type ActivityMeta = IntegrationStravaActivity['meta'];
 // Order-insensitive set key, so ['PL', 'DE'] and ['DE', 'PL'] merge
 const getCountriesKey = (countryCodes: string[]) => [...new Set(countryCodes)].sort().join(',');
 
-// Distance comes only from activities.csv
 const getHasMeta = (activity: IntegrationStravaActivity) => activity.meta.totalKm !== undefined;
 
-// Only activities with the same countries, type and both with / without meta can merge
 const getGroupKey = (activity: IntegrationStravaActivity) =>
   [getCountriesKey(activity.country_codes), getHasMeta(activity), activity.meta.activityType ?? ''].join('|');
 
@@ -19,7 +17,6 @@ const getGroupKey = (activity: IntegrationStravaActivity) =>
 const getCanMerge = (current: IntegrationStravaActivity, next: IntegrationStravaActivity) =>
   next.date_start <= current.date_end || next.date_start === getNextDay(current.date_end);
 
-// Distance & type from activities.csv, matched by file name
 const attachMeta = (activities: IntegrationStravaActivity[], activitiesMeta: IntegrationStravaActivityMeta[]) => {
   if (activitiesMeta.length === 0) {
     return activities;
@@ -36,7 +33,6 @@ const attachMeta = (activities: IntegrationStravaActivity[], activitiesMeta: Int
   });
 };
 
-// Km are summed and fractions weighted by km, so they still sum to 1
 const mergeMeta = (current: ActivityMeta, next: ActivityMeta): ActivityMeta => {
   const currentKm = current.totalKm ?? 0;
   const nextKm = next.totalKm ?? 0;
@@ -53,14 +49,12 @@ const mergeMeta = (current: ActivityMeta, next: ActivityMeta): ActivityMeta => {
     });
   };
 
-  // No distance at all - both count the same
   addFractions(current, totalKm > 0 ? currentKm / totalKm : 0.5);
   addFractions(next, totalKm > 0 ? nextKm / totalKm : 0.5);
 
   return {
     ...current,
     totalKm,
-    // Rough estimation, known only for some activities
     totalKmRaw:
       current.totalKmRaw !== undefined && next.totalKmRaw !== undefined
         ? current.totalKmRaw + next.totalKmRaw
@@ -71,7 +65,6 @@ const mergeMeta = (current: ActivityMeta, next: ActivityMeta): ActivityMeta => {
 
 type Params = {
   activities: IntegrationStravaActivity[];
-  // Rows of activities.csv, optional
   activitiesMeta?: IntegrationStravaActivityMeta[];
 };
 
@@ -104,7 +97,6 @@ export const flattenActivities = ({ activities, activitiesMeta = [] }: Params): 
           ...current,
           sourceIds: [...(current.sourceIds ?? [current.id]), activity.id],
           date_end: activity.date_end > current.date_end ? activity.date_end : current.date_end,
-          // Without meta there is no distance to weight by, first activity's meta stays
           meta: getHasMeta(current) ? mergeMeta(current.meta, activity.meta) : current.meta,
         };
 

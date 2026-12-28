@@ -2,7 +2,6 @@ import { STRAVA_INDEXED_DB } from '../actions/strava/utils/constants';
 
 let dbPromise: Promise<IDBDatabase> | undefined;
 
-// One shared connection, reopened after a failure / close.
 export const openStravaDB = (): Promise<IDBDatabase> => {
   if (dbPromise) {
     return dbPromise;
@@ -29,7 +28,6 @@ export const openStravaDB = (): Promise<IDBDatabase> => {
       db.onclose = () => {
         dbPromise = undefined;
       };
-      // Another tab wants to upgrade - let it
       db.onversionchange = () => {
         db.close();
         dbPromise = undefined;
@@ -50,7 +48,6 @@ export const openStravaDB = (): Promise<IDBDatabase> => {
   return promise;
 };
 
-// Needed before deleting the database, an open connection blocks the delete.
 export const closeStravaDB = async (): Promise<void> => {
   const openedDb = dbPromise;
   dbPromise = undefined;

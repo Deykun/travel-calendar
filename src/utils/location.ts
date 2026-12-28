@@ -97,7 +97,6 @@ const EARTH_RADIUS_KM = 6371;
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
-// Haversine - great-circle distance
 export const getDistanceInKm = (from: Coordinates, to: Coordinates): number => {
   const a =
     Math.sin(toRadians(to.latitude - from.latitude) / 2) ** 2 +

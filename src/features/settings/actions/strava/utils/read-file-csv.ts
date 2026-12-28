@@ -8,14 +8,12 @@ const ACTIVITIES_CSV_COLUMN = {
   DISTANCE_METERS: 17,
 } as const;
 
-// RFC 4180: quoted fields can contain commas, line breaks and "" as an escaped quote
 export const parseCsv = (content: string): string[][] => {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
   let isQuoted = false;
 
-  // Skips BOM
   for (let index = content.startsWith('\uFEFF') ? 1 : 0; index < content.length; index++) {
     const char = content.charAt(index);
 
@@ -47,7 +45,6 @@ export const parseCsv = (content: string): string[][] => {
     }
   }
 
-  // Last line without a trailing line break
   if (field !== '' || row.length > 0) {
     row.push(field);
     rows.push(row);
@@ -62,12 +59,10 @@ const toKm = (meters: string | undefined) => {
   return Number.isFinite(value) ? value / 1000 : undefined;
 };
 
-// Rows without a file (manual activities) are skipped - there is no activity to attach them to
 export const parseActivitiesCsvContent = (content: string): IntegrationStravaActivityMeta[] => {
   const [, ...rows] = parseCsv(content);
 
   return rows.flatMap((row) => {
-    // 'activities/123.fit.gz' -> '123.fit.gz', same as the activity id
     const id = row[ACTIVITIES_CSV_COLUMN.FILE_NAME]?.split('/').at(-1);
 
     if (!id) {

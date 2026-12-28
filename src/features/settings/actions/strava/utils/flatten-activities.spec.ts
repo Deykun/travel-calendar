@@ -50,9 +50,7 @@ describe('flattenActivities - without meta', () => {
       ['a', '2026-05-01', '2026-05-03'],
       ['d', '2026-05-05', '2026-05-05'],
     ]);
-    // Only merged activities have sources
     expect(flattened.map(({ sourceIds }) => sourceIds)).toEqual([['a', 'b', 'c'], undefined]);
-    // No distance to weight by
     expect(flattened[0]?.meta).toEqual({ totalKm: undefined, fractionByDateByCountry: { '2026-05-01': { pl: 1 } } });
   });
 
@@ -102,7 +100,6 @@ describe('flattenActivities - with meta', () => {
 
     const fractions = activity?.meta.fractionByDateByCountry;
 
-    // 10 km of a + 10 km of b, 10 km of b, 10 km of c
     expect(fractions?.['2026-05-01']?.pl).toBeCloseTo(0.5);
     expect(fractions?.['2026-05-02']?.pl).toBeCloseTo(0.25);
     expect(fractions?.['2026-05-03']?.pl).toBeCloseTo(0.25);

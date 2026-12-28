@@ -6,9 +6,6 @@ import type { IntegrationStravaActivity } from '../../types';
 
 type Stack = Pick<DataStoreState, 'dataByDay' | 'totalKmByActivityType' | 'totalKmByCountryByActivityType'>;
 
-// Every country of the item gets { all: 0 } on item's days, km are added only when the item has distance (activities.csv).
-// The same km go to the totals of the stack (all & by country), so they always match the sum of days.
-// Days have to be already in the stack, it is mutated like the rest of the reducer.
 export const getStackWithDistance = <T extends Stack>(stack: T, item: IntegrationStravaActivity): T => {
   const { totalKm, activityType, fractionByDateByCountry } = item.meta;
 

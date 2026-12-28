@@ -2,7 +2,6 @@ import type { IntegrationStravaActivity } from '../actions/strava/types';
 import { STRAVA_INDEXED_DB } from '../actions/strava/utils/constants';
 import { openStravaDB } from './openStravaDB';
 
-// Saves by activity id (file name), so re-importing the same file overwrites it.
 export const saveActivityToIndexedDB = async (activity: IntegrationStravaActivity): Promise<void> => {
   const db = await openStravaDB();
 

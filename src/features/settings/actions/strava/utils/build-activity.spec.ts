@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { type TrackPoint, buildActivity } from './build-activity';
 import { STRAVA_FRACTION_POINTS_TO_CHECK, STRAVA_PREFLIGHT_POINTS_TO_CHECK } from './constants';
 
-// West of 15°E is Germany, the rest is Poland
 vi.mock('@/utils/location-finder', () => ({
   getLocationFinder: async () => ({
     getCountries: (_latitude: number, longitude: number) => (longitude < 15 ? ['de'] : ['pl']),
@@ -15,7 +14,6 @@ const getPoint = (longitude: number, time: string): TrackPoint => ({ latitude: 5
 const build = (points: TrackPoint[], toPoint = (point: TrackPoint) => point) =>
   buildActivity('activity.gpx', points, toPoint, 'preflight');
 
-// 101 points, 1° of longitude (~68.46 km at 52°N), from index 0 at 14.905°E
 const getLongTrack = (startLongitude: number) =>
   Array.from({ length: 101 }, (_, index) => getPoint(startLongitude + index * 0.01, '2026-05-01T10:00:00'));
 
@@ -30,7 +28,6 @@ describe('buildActivity - meta', () => {
 
   it('checks more points to divide the activity between countries', async () => {
     const toPoint = vi.fn((point: TrackPoint) => point);
-    // first 10 points are in Germany, but only 1 of 5 preflight points
     const activity = await build(getLongTrack(14.905), toPoint);
 
     const fractions = activity?.meta.fractionByDateByCountry['2026-05-01'];

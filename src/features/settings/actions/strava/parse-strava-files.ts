@@ -16,7 +16,6 @@ export const parseStravaFiles = async (files: File[], mode: ParseFileMode): Prom
     try {
       await saveStravaActivitiesCsv(activitiesCsv);
     } catch (error) {
-      // Meta is optional, activities are still parsed without it
       console.warn(`Meta save error: ${activitiesCsv.name}`, error);
     }
   }
@@ -50,7 +49,6 @@ export const parseStravaFiles = async (files: File[], mode: ParseFileMode): Prom
               try {
                 await saveActivityToIndexedDB(activity);
               } catch (error) {
-                // Save failure shouldn't reject the activity
                 console.warn(`IndexedDB save error: ${file.name}`, error);
               }
               activities.push(activity);

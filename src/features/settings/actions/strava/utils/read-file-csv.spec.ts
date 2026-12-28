@@ -22,7 +22,6 @@ describe('parseCsv', () => {
   });
 });
 
-// Columns: 3 - type, 12 - file name, 17 - distance in meters
 const getRow = ({ type = '', fileName = '', meters = '' }) => {
   const row = Array.from({ length: 20 }, () => '');
 

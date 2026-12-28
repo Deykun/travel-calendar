@@ -19,9 +19,7 @@ export type SummaryDay = {
   totalDays: number;
   totalDaysAbroad: number;
   totalUnlockedCountries: number;
-  // Km without home countries, summed across years
   totalDistanceByActivityType: DistanceByActivity;
-  // Km without home countries, the highest from a single date, activity types can come from different years
   maxDistanceInOneDayByActivityType: DistanceByActivity;
 };
 
@@ -33,7 +31,6 @@ type SummaryMonth = {
   };
   activeDays: DateMMDD[];
   total: number;
-  // Km without home countries, summed across years
   totalDistanceByActivityType: DistanceByActivity;
 };
 
@@ -84,11 +81,8 @@ export type FiltersStoreState = {
       maxCountriesInDay: number;
       maxCountriesUnlockedInDay: number;
       maxYearsAbroadInDay: number;
-      // Km without home countries
       totalDistanceByActivityType: DistanceByActivity;
-      // The highest day total of each activity type, they can come from different days
       maxTotalDistanceInDayByActivityType: DistanceByActivity;
-      // The highest single date of each activity type, they can come from different dates
       maxDistanceInOneDayByActivityType: DistanceByActivity;
       activeDays: DateMMDD[];
       countriesCodes: string[];

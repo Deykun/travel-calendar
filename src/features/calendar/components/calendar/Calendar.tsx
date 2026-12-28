@@ -46,7 +46,6 @@ export const Calendar = ({ className }: Props) => {
 
     const isDistance = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
     if (isDistance && counterShouldShowFilter !== 'all') {
-      // Activity types come from the data, they aren't translated
       return { title: titleByCountryShouldShow[counterShouldShow], subtitle: counterShouldShowFilter };
     }
 

@@ -2,7 +2,6 @@ import type { IntegrationStravaActivityMeta } from '../actions/strava/types';
 import { STRAVA_INDEXED_DB } from '../actions/strava/utils/constants';
 import { openStravaDB } from './openStravaDB';
 
-// Returns saved rows of activities.csv, empty if the file was never imported.
 export const getActivitiesMetaFromIndexedDB = async (): Promise<IntegrationStravaActivityMeta[]> => {
   const db = await openStravaDB();
 
