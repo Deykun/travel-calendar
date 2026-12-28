@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/utils/tailwind';
@@ -8,6 +8,7 @@ type Props = {
   total: number;
   className?: string;
   startedAt?: number;
+  children?: ReactNode;
 };
 
 const getRemainingSeconds = (value: number, total: number, startedAt: number) => {
@@ -16,7 +17,7 @@ const getRemainingSeconds = (value: number, total: number, startedAt: number) =>
   return Math.ceil((elapsedMs * (total - value)) / value / 1000);
 };
 
-export const Progressbar = ({ value, total, className = '', startedAt }: Props) => {
+export const Progressbar = ({ value, total, className = '', startedAt, children }: Props) => {
   const { t } = useTranslation();
   const [, setTick] = useState(0);
 
@@ -49,10 +50,13 @@ export const Progressbar = ({ value, total, className = '', startedAt }: Props) 
           style={{ width: `${percent}%` }}
         />
       </div>
-      {remainingSeconds !== undefined && (
-        <span className={cn('self-end', 'text-xs text-[#b3b3a8] tracking-wider')}>
-          {t('progress.remaining', { count: remainingSeconds })}
-        </span>
+      {(children !== undefined || remainingSeconds !== undefined) && (
+        <div className={cn('flex justify-between gap-2', 'text-xs text-[#b3b3a8] tracking-wider')}>
+          <div className="flex gap-2 min-w-0">{children}</div>
+          {remainingSeconds !== undefined && (
+            <span className="shrink-0">{t('progress.remaining', { count: remainingSeconds })}</span>
+          )}
+        </div>
       )}
     </div>
   );

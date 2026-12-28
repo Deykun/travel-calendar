@@ -1,5 +1,6 @@
+import type { MonthNumber } from '@/features/calendar/types';
 import type { FiltersStoreState, StreakSummary } from '@/features/filters/stores/useFilterStore';
-import type { DateMMDD, DateYYYYMMDD } from '@/types';
+import type { DateMMDD, DateYYYYMMDD, DistanceByActivity } from '@/types';
 
 export type StackByDay = {
   summaryByDay: FiltersStoreState['filtered']['summaryByDay'];
@@ -13,6 +14,11 @@ export type StackByDay = {
   };
   yearOfUnlockingByDateMMDD: {
     [dateMMDD: DateMMDD]: number;
+  };
+  totalDistanceByActivityTypeByYearByMonth: {
+    [monthNumber in MonthNumber]?: {
+      [year: number]: DistanceByActivity;
+    };
   };
 };
 

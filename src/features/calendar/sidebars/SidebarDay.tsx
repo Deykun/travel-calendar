@@ -41,6 +41,12 @@ export const SidebarDay = ({ className, dayKey }: Props) => {
 
   const yearsAbroad = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.yearsAbroad || EMPTY_ARRAY);
   const countriesCodes = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.countriesCodes || EMPTY_ARRAY);
+  const totalKm = useFiltersStore((store) =>
+    Math.round(store.filtered.summaryByDay[dayKey]?.totalDistanceByActivityType?.all || 0),
+  );
+  const maxKmInOneDay = useFiltersStore((store) =>
+    Math.round(store.filtered.summaryByDay[dayKey]?.maxDistanceInOneDayByActivityType?.all || 0),
+  );
 
   const { t } = useTranslation();
 
@@ -97,6 +103,21 @@ export const SidebarDay = ({ className, dayKey }: Props) => {
           ))}
         </div>
         <ToggleShowHome className="mt-4" />
+      </div>
+
+      <div className={cn('flex flex-col gap-1.5 mt-6 empty:hidden', 'text-center text-[10px]')}>
+        {totalKm > 0 && (
+          <p>
+            {t('summary.totalDistanceOnThisDay')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: totalKm })}</span>
+          </p>
+        )}
+        {maxKmInOneDay > 0 && (
+          <p>
+            {t('summary.totalDistanceInOneDayOnThisDay')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: maxKmInOneDay })}</span>
+          </p>
+        )}
       </div>
 
       {details.countryCode && (

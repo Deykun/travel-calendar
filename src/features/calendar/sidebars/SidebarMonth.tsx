@@ -31,6 +31,16 @@ export const SidebarMonth = ({ className, monthNumber }: Props) => {
     (store) => store.filtered.summaryByMonth[monthNumber]?.countriesCodesByYear || EMPTY_OBJECT,
   );
 
+  const totalKm = useFiltersStore((store) =>
+    Math.round(store.filtered.summaryByMonth[monthNumber]?.totalDistanceByActivityType?.all || 0),
+  );
+  const maxKmInOneYear = useFiltersStore((store) =>
+    Math.round(store.filtered.summaryByMonth[monthNumber]?.maxDistanceInOneYearByActivityType?.all || 0),
+  );
+  const maxKmInOneDay = useFiltersStore((store) =>
+    Math.round(store.filtered.summaryByMonth[monthNumber]?.maxDistanceInOneDayByActivityType?.all || 0),
+  );
+
   const { t } = useTranslation();
 
   const { flags } = useFlagsSimple(countriesCodesByYear);
@@ -67,6 +77,7 @@ export const SidebarMonth = ({ className, monthNumber }: Props) => {
             <span className="text-[#b3b3a8] text-sm tracking-wider">{t('summary.totalYearsAbroad')}</span>
           </div>
         </div>
+
         <div className={cn('flex flex-wrap justify-center gap-3', 'p-2 pb-3')}>
           {flags.map(({ from, to, countryCode }) => (
             <Period
@@ -80,6 +91,27 @@ export const SidebarMonth = ({ className, monthNumber }: Props) => {
             />
           ))}
         </div>
+      </div>
+
+      <div className={cn('flex flex-col gap-1.5 mt-6 empty:hidden', 'text-center text-[10px]')}>
+        {totalKm > 0 && (
+          <p>
+            {t('summary.totalDistanceInThisMonth')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: totalKm })}</span>
+          </p>
+        )}
+        {maxKmInOneYear > 0 && (
+          <p>
+            {t('summary.totalDistanceInOneYearInThisMonth')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: maxKmInOneYear })}</span>
+          </p>
+        )}
+        {maxKmInOneDay > 0 && (
+          <p>
+            {t('summary.totalDistanceInOneDayInThisMonth')}{' '}
+            <span className="text-white tracking-wider">{t('summary.km', { value: maxKmInOneDay })}</span>
+          </p>
+        )}
       </div>
     </>
   );

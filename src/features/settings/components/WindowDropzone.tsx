@@ -15,7 +15,7 @@ const hasFiles = (event: DragEvent) => Boolean(event.dataTransfer?.types.include
 // Whole-window drop target, active only while mounted. Overlay is portaled to body.
 export const WindowDropzone = () => {
   const integrationStatus = useStravaIntegrationsStore((store) => store.status);
-  const isDisabled = integrationStatus.state === 'loading';
+  const isDisabled = integrationStatus === 'loading';
   const [isDragging, setIsDragging] = useState(false);
   // dragenter/dragleave fire for every child element, counter tells when the cursor really left the window
   const depth = useRef(0);
@@ -95,7 +95,7 @@ export const WindowDropzone = () => {
       window.removeEventListener('drop', handleDrop);
       reset();
     };
-  }, [isDisabled, onDrop]);
+  }, [isDisabled]);
 
   return createPortal(
     <div

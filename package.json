@@ -1,7 +1,7 @@
 {
   "name": "travel-calendar",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.5.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",
     "@tanstack/react-query": "^5.96.2",
+    "@zip.js/zip.js": "^2.29.0",
     "clsx": "^2.1.1",
     "coordinate_to_country": "^1.1.0",
     "date-fns": "^4.1.0",

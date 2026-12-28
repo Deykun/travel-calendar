@@ -16,6 +16,7 @@ import { SCROLL_TARGET, openSidebarFilters } from '@/features/sidebar/stores/use
 import { StreaksSummary } from '@/features/streak/components/StreaksSummary';
 import { classNamesLayoutGap, classNamesLayoutGrid, classNamesLayoutPx } from '@/layouts/layout-app';
 import { getArrayOfYears } from '@/utils/date';
+import { getDayValueFromKm, getShortKmLabel } from '@/utils/distance';
 import { roundWithPrecision } from '@/utils/math';
 import { cn } from '@/utils/tailwind';
 
@@ -25,6 +26,8 @@ export function CalendarHeader() {
   const maxCountriesInDay = useFiltersStore((store) => store.filtered.summary.maxCountriesInDay);
   const maxYearsAbroadInDay = useFiltersStore((store) => store.filtered.summary.maxYearsAbroadInDay);
   const unlockedCountriesTotal = useFiltersStore((store) => store.filtered.summary.countriesUnlocked.length);
+  const totalKm = useFiltersStore((store) => store.filtered.summary.totalDistanceByActivityType?.all || 0);
+  const maxKmInOneDay = useFiltersStore((store) => store.filtered.summary.maxDistanceInOneDayByActivityType?.all || 0);
   const { from, to } = useTimeRange();
 
   const totalDays = useTotalDays();
@@ -39,6 +42,7 @@ export function CalendarHeader() {
   }
 
   const percentageAbroad = roundWithPrecision((100 * totalDaysAbroad) / totalDays, 1);
+  const hasDistance = totalKm > 0;
 
   return (
     <header className={cn(classNamesLayoutGap, classNamesLayoutPx, classNamesLayoutGrid, 'mb-8')}>
@@ -90,7 +94,8 @@ export function CalendarHeader() {
         className={cn(
           'col-span-4 my-6',
           'text-center text-white',
-          'grid grid-cols-2 @min-[920px]:grid-cols-4 gap-4 gap-y-12',
+          'grid grid-cols-2 gap-4 gap-y-12',
+          hasDistance ? '@min-[920px]:grid-cols-3' : '@min-[920px]:grid-cols-4',
         )}
       >
         <div className="flex flex-col gap-3 items-center">
@@ -130,6 +135,38 @@ export function CalendarHeader() {
             {t('summary.newCountries')}
           </h3>
         </div>
+        {hasDistance && (
+          <>
+            <div className="flex flex-col gap-3 items-center">
+              <IconTravel
+                total={getDayValueFromKm(totalKm)}
+                visualTotal={getShortKmLabel(totalKm)}
+                classNameSize="size-12 text-2xl"
+                shouldShowAllNumbers
+              />
+              <h3
+                className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}
+                title={t('summary.km', { value: Math.round(totalKm) })}
+              >
+                {t('summary.totalDistance')}
+              </h3>
+            </div>
+            <div className="flex flex-col gap-3 items-center">
+              <IconTravel
+                total={getDayValueFromKm(maxKmInOneDay)}
+                visualTotal={getShortKmLabel(maxKmInOneDay)}
+                classNameSize="size-12 text-2xl"
+                shouldShowAllNumbers
+              />
+              <h3
+                className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}
+                title={t('summary.km', { value: Math.round(maxKmInOneDay) })}
+              >
+                {t('summary.totalDistanceInOneDay')}
+              </h3>
+            </div>
+          </>
+        )}
       </div>
     </header>
   );

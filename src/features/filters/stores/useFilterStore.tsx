@@ -32,6 +32,10 @@ type SummaryMonth = {
   activeDays: DateMMDD[];
   total: number;
   totalDistanceByActivityType: DistanceByActivity;
+  // Best YYYY-MM, e.g. 2024-05: 320
+  maxDistanceInOneYearByActivityType: DistanceByActivity;
+  // Best YYYY-MM-DD of the month, e.g. 2024-05-01: 50
+  maxDistanceInOneDayByActivityType: DistanceByActivity;
 };
 
 export type SummaryYear = {

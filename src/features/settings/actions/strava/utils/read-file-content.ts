@@ -1,5 +1,7 @@
 const isGzFile = (file: File) => file.name.toLowerCase().endsWith('.gz');
 
+export const isZipFile = (file: File) => file.name.toLowerCase().endsWith('.zip');
+
 // Same id for a dropped file and its activities.csv row, packed or not: 'activities/4651448156.FIT.gz' -> '4651448156.fit'
 export const getActivityId = (fileName: string) =>
   (fileName.split('/').at(-1) ?? '').toLowerCase().replace(/\.gz$/, '');

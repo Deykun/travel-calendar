@@ -6,11 +6,15 @@ import type { DateYYYYMMDD } from '@/types';
 import type { IntegrationStravaActivity } from '../../types';
 import { getStackWithDistance } from './get-stack-with-distance';
 
-type Stack = Pick<DataStoreState, 'dataByDay' | 'totalKmByActivityType' | 'totalKmByCountryByActivityType'>;
+type Stack = Pick<
+  DataStoreState,
+  'dataByDay' | 'totalKmByActivityType' | 'totalKmByCountryByActivityType' | 'maxKmInOneDayByCountryByActivityType'
+>;
 
 const getStack = (dates: DateYYYYMMDD[]): Stack => ({
   totalKmByActivityType: { all: 0 },
   totalKmByCountryByActivityType: {},
+  maxKmInOneDayByCountryByActivityType: {},
   dataByDay: Object.fromEntries(
     dates.map((date) => [
       date,
@@ -63,6 +67,7 @@ describe('getStackWithDistance', () => {
     expect(stack.dataByDay['2026-05-02']?.distanceByCountryByActivity).toEqual({ pl: { all: 0 } });
     expect(stack.totalKmByActivityType).toEqual({ all: 0 });
     expect(stack.totalKmByCountryByActivityType).toEqual({ pl: { all: 0 } });
+    expect(stack.maxKmInOneDayByCountryByActivityType).toEqual({ pl: { all: 0 } });
   });
 
   it('adds km to all and to the activity type', () => {
@@ -97,6 +102,7 @@ describe('getStackWithDistance', () => {
     });
     expect(stack.totalKmByActivityType).toEqual({ bike: 12.1, walk: 0.2, all: 12.3 });
     expect(stack.totalKmByCountryByActivityType).toEqual({ pl: { bike: 12.1, walk: 0.2, all: 12.3 } });
+    expect(stack.maxKmInOneDayByCountryByActivityType).toEqual({ pl: { bike: 12.1, walk: 0.2, all: 12.3 } });
   });
 
   it('divides km by fractions between days and countries', () => {
@@ -128,6 +134,10 @@ describe('getStackWithDistance', () => {
       pl: { bike: 70, all: 70 },
       de: { bike: 30, all: 30 },
     });
+    expect(stack.maxKmInOneDayByCountryByActivityType).toEqual({
+      pl: { bike: 50, all: 50 },
+      de: { bike: 30, all: 30 },
+    });
   });
 
   it('uses only the countries of the item (activity separated by country)', () => {
@@ -145,6 +155,18 @@ describe('getStackWithDistance', () => {
     expect(stack.dataByDay['2026-05-01']?.distanceByCountryByActivity).toEqual({ de: { bike: 30, all: 30 } });
     expect(stack.totalKmByActivityType).toEqual({ bike: 30, all: 30 });
     expect(stack.totalKmByCountryByActivityType).toEqual({ de: { bike: 30, all: 30 } });
+  });
+
+  it('keeps the best day of the country per type', () => {
+    let stack = getStack(['2026-05-01', '2026-05-02', '2026-05-03']);
+
+    stack = getStackWithDistance(stack, getActivity({ from: '2026-05-01', totalKm: 30, activityType: 'bike' }));
+    stack = getStackWithDistance(stack, getActivity({ from: '2026-05-02', totalKm: 20, activityType: 'bike' }));
+    stack = getStackWithDistance(stack, getActivity({ from: '2026-05-02', totalKm: 15, activityType: 'walk' }));
+    stack = getStackWithDistance(stack, getActivity({ from: '2026-05-03', totalKm: 5, activityType: 'walk' }));
+
+    expect(stack.totalKmByCountryByActivityType).toEqual({ pl: { bike: 50, walk: 20, all: 70 } });
+    expect(stack.maxKmInOneDayByCountryByActivityType).toEqual({ pl: { bike: 30, walk: 15, all: 35 } });
   });
 
   it('skips days missing in the stack', () => {

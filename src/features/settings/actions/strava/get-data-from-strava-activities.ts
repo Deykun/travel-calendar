@@ -34,6 +34,7 @@ type Response = Pick<
   | 'unlockingDateByCountry'
   | 'totalKmByActivityType'
   | 'totalKmByCountryByActivityType'
+  | 'maxKmInOneDayByCountryByActivityType'
 > & {
   totalDaysByCountry: TotalDaysByCountry;
 };
@@ -165,6 +166,7 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
         totalDaysByCountry: {},
         totalKmByActivityType: { all: 0 },
         totalKmByCountryByActivityType: {},
+        maxKmInOneDayByCountryByActivityType: {},
         daysByCountry: {},
         daysByCountryByMonthByYear: {},
         unlockingDateByCountry: {},

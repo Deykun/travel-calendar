@@ -8,6 +8,8 @@ export const STRAVA_FRACTION_POINTS_TO_CHECK = 75;
 
 export const STRAVA_ACTIVITIES_CSV_NAME = 'activities.csv';
 
+export const STRAVA_ACTIVITIES_DIR = 'activities/';
+
 export const STRAVA_INDEXED_DB = {
   NAME: 'travel-calendar-strava',
   VERSION: 2,

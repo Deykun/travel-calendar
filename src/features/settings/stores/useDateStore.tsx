@@ -35,6 +35,9 @@ export type DataStoreState = {
   totalKmByCountryByActivityType: {
     [countryCode: string]: DistanceByActivity | undefined;
   };
+  maxKmInOneDayByCountryByActivityType: {
+    [countryCode: string]: DistanceByActivity | undefined;
+  };
   daysByCountry: {
     [countryCode: string]: DateMMDD[] | undefined;
   };
@@ -61,7 +64,7 @@ export type DataStoreState = {
   };
 };
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.5.1';
 
 const emptyStore: DataStoreState = {
   version: APP_VERSION,
@@ -79,6 +82,7 @@ const emptyStore: DataStoreState = {
   totalDaysByCountry: {},
   totalKmByActivityType: { all: 0 },
   totalKmByCountryByActivityType: {},
+  maxKmInOneDayByCountryByActivityType: {},
   daysByCountry: {},
   daysByCountryByMonthByYear: {},
   unlockingDateByCountry: {},
