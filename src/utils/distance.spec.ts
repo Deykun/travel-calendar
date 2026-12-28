@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getDayValueFromKm, getShortKmLabel } from './distance';
+import { getDayValueFromKm, getShortKmLabel, setMaxDistanceByActivity } from './distance';
 
 describe('getDayValueFromKm', () => {
   it('returns 0 without distance', () => {
@@ -32,5 +32,23 @@ describe('getShortKmLabel', () => {
   it('shortens thousands', () => {
     expect(getShortKmLabel(999.6)).toBe('1k');
     expect(getShortKmLabel(2400)).toBe('2k');
+  });
+});
+
+describe('setMaxDistanceByActivity', () => {
+  it('keeps the highest km of each activity type', () => {
+    const max = { all: 30, ride: 30 };
+
+    setMaxDistanceByActivity(max, { all: 25, ride: 10, run: 15 });
+
+    expect(max).toEqual({ all: 30, ride: 30, run: 15 });
+  });
+
+  it('replaces lower km', () => {
+    const max = { all: 0 };
+
+    setMaxDistanceByActivity(max, { all: 42.195, run: 42.195 });
+
+    expect(max).toEqual({ all: 42.195, run: 42.195 });
   });
 });

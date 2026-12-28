@@ -61,6 +61,7 @@ export const getFiltered = (
         maxYearsAbroadInDay: 0,
         totalDistanceByActivityType: { all: 0 },
         maxTotalDistanceInDayByActivityType: { all: 0 },
+        maxDistanceInOneDayByActivityType: { all: 0 },
         activeDays: [],
         countriesCodes: [],
         countriesCodesByYear: {},

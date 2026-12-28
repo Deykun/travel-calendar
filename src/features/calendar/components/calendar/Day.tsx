@@ -48,9 +48,15 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   );
   const counterShouldShowFilter = useCounterShouldShowFilter();
   // Filtered data persisted before tracking distances doesn't have it
-  const totalDistance = useFiltersStore(
-    (store) => store.filtered.summaryByDay[dayKey]?.totalDistanceByActivityType?.[counterShouldShowFilter] || 0,
-  );
+  const distance = useFiltersStore((store) => {
+    const summaryDay = store.filtered.summaryByDay[dayKey];
+    const distanceByActivityType =
+      counterShouldShow === 'totalDistanceInOneDay'
+        ? summaryDay?.maxDistanceInOneDayByActivityType
+        : summaryDay?.totalDistanceByActivityType;
+
+    return distanceByActivityType?.[counterShouldShowFilter] || 0;
+  });
   const yearOfUnlocking = useFiltersStore((store) => store.general.yearOfUnlockingByDateMMDD[dayKey]);
 
   const countriesCodesByYear = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.countriesCodesByYear);
@@ -141,12 +147,12 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
       };
     }
 
-    if (counterShouldShow === 'totalDistance') {
-      if (totalDistance > 0) {
+    if (counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay') {
+      if (distance > 0) {
         return {
-          total: getDayValueFromKm(totalDistance),
+          total: getDayValueFromKm(distance),
           shouldShowAllNumbers: true,
-          visualTotal: getShortKmLabel(totalDistance),
+          visualTotal: getShortKmLabel(distance),
         };
       }
 
@@ -167,12 +173,12 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   }, [
     counterShouldShow,
     countriesCodes.length,
+    distance,
     flags,
     fromYear,
     indexInSortingByUnlocking,
     shouldShowNumber,
     toYear,
-    totalDistance,
     totalUnlockedCountries,
     yearOfUnlocking,
     yearsAbroad.length,

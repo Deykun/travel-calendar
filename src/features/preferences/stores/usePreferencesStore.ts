@@ -9,7 +9,8 @@ export type CounterShowOption =
   | 'yearOfUnlocking'
   | 'lastYearAbroad'
   | 'numberOfUnlockedCountries'
-  | 'totalDistance';
+  | 'totalDistance'
+  | 'totalDistanceInOneDay';
 
 export type FlagsSortOption = 'lastVisited' | 'rarest';
 
@@ -18,7 +19,7 @@ export type FlagsDisplayMode = 'single' | 'sharp' | 'blend';
 export type PreferencesStoreState = {
   calendar: {
     counterShouldShow: CounterShowOption;
-    // Narrows the counter, for now only totalDistance to an activity type ("all" or a key of totalKmByActivityType)
+    // Narrows the counter, for now only distances to an activity type ("all" or a key of totalKmByActivityType)
     counterShouldShowFilter: string;
     shouldCounterUseScale: boolean;
     shouldHighlightNewCountries: boolean;

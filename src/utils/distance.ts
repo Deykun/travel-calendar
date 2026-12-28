@@ -31,3 +31,12 @@ export const addDistanceByActivity = (total: DistanceByActivity, distanceByActiv
     total[activityType] = addKm(total[activityType], km);
   });
 };
+
+// Mutates the max, like the reducers using it
+export const setMaxDistanceByActivity = (max: DistanceByActivity, distanceByActivity: DistanceByActivity) => {
+  Object.entries(distanceByActivity).forEach(([activityType, km]) => {
+    if (km > (max[activityType] ?? 0)) {
+      max[activityType] = km;
+    }
+  });
+};

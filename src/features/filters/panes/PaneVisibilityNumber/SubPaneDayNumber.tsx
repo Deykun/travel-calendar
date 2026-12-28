@@ -24,7 +24,7 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
   // "all" & activity types from the data, only "all" is translated
   const activityTypes = Object.keys(totalKmByActivityType ?? {});
-  const isActivityTypesActive = counterShouldShow === 'totalDistance';
+  const isActivityTypesActive = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
   // Activity types without distance in the active filters (home countries, dates) are disabled
   const maxTotalDistanceInDayByActivityType = useFiltersStore(
     (store) => store.filtered.summary.maxTotalDistanceInDayByActivityType,
@@ -72,6 +72,16 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
         >
           <div className={cn('flex flex-col gap-1', 'text-wrap')}>
             {t('summary.totalDistance')}
+            <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
+          </div>
+        </Radiobox>
+        <Radiobox
+          isActive={counterShouldShow === 'totalDistanceInOneDay'}
+          onChange={() => setCounterShouldShow('totalDistanceInOneDay')}
+          isDisabled={!hasDistance}
+        >
+          <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+            {t('summary.totalDistanceInOneDay')}
             <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
           </div>
         </Radiobox>

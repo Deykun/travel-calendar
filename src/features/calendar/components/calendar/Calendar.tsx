@@ -22,6 +22,7 @@ const titleByCountryShouldShow: Record<CounterShowOption, string> = {
   yearOfUnlocking: 'summary.yearOfUnlocking',
   lastYearAbroad: 'summary.lastYearAbroad',
   totalDistance: 'summary.totalDistance',
+  totalDistanceInOneDay: 'summary.totalDistanceInOneDay',
 };
 
 export const Calendar = ({ className }: Props) => {
@@ -43,7 +44,8 @@ export const Calendar = ({ className }: Props) => {
       return { title: 'summary.abroad' };
     }
 
-    if (counterShouldShow === 'totalDistance' && counterShouldShowFilter !== 'all') {
+    const isDistance = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
+    if (isDistance && counterShouldShowFilter !== 'all') {
       // Activity types come from the data, they aren't translated
       return { title: titleByCountryShouldShow[counterShouldShow], subtitle: counterShouldShowFilter };
     }

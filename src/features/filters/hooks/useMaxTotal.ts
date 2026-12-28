@@ -38,6 +38,13 @@ export const useMaxTotal = () => {
       );
     }
 
+    if (counterShouldShow === 'totalDistanceInOneDay') {
+      // Same value as the day gets, filtered data persisted before tracking it doesn't have it
+      return getDayValueFromKm(
+        store.filtered.summary.maxDistanceInOneDayByActivityType?.[counterShouldShowFilter] || 0,
+      );
+    }
+
     return store.filtered.summary.maxYearsAbroadInDay;
   });
 

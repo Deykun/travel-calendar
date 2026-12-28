@@ -1,7 +1,7 @@
 import { getDaysInMonth } from '@/features/calendar/utils/get-days';
 import type { FiltersStoreState, SummaryDay } from '@/features/filters/stores/useFilterStore';
 import { mergeUnique, mergeUniqueAndSort } from '@/utils/array';
-import { addDistanceByActivity } from '@/utils/distance';
+import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
 import { getMonthWithoutDay } from '../../../../utils/date';
 import type { StackByMonth } from './types';
@@ -53,13 +53,11 @@ export const filterStackByMonth = (
     stack.summary.maxYearsAbroadInDay = summaryDay.yearsAbroad.length;
   }
 
-  const { maxTotalDistanceInDayByActivityType } = stack.summary;
-
-  Object.entries(summaryDay.totalDistanceByActivityType).forEach(([activityType, km]) => {
-    if (km > (maxTotalDistanceInDayByActivityType[activityType] ?? 0)) {
-      maxTotalDistanceInDayByActivityType[activityType] = km;
-    }
-  });
+  setMaxDistanceByActivity(stack.summary.maxTotalDistanceInDayByActivityType, summaryDay.totalDistanceByActivityType);
+  setMaxDistanceByActivity(
+    stack.summary.maxDistanceInOneDayByActivityType,
+    summaryDay.maxDistanceInOneDayByActivityType,
+  );
 
   stack.summaryByMonth[monthNumber].countriesCodes = mergeUnique(
     stack.summaryByMonth[monthNumber].countriesCodes,
