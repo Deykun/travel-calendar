@@ -34,8 +34,8 @@ describe('buildActivity - meta', () => {
 
     expect(toPoint).toHaveBeenCalledTimes(STRAVA_PREFLIGHT_POINTS_TO_CHECK + STRAVA_FRACTION_POINTS_TO_CHECK);
     expect(activity?.country_codes).toEqual(['de', 'pl']);
-    expect(fractions?.de).toBeCloseTo(0.09, 3);
-    expect(fractions?.pl).toBeCloseTo(0.91, 3);
+    expect(fractions?.de).toBeCloseTo(0.1, 3);
+    expect(fractions?.pl).toBeCloseTo(0.9, 3);
     expect(activity?.meta.totalKmRaw).toBeCloseTo(68.46, 1);
   });
 

@@ -50,7 +50,7 @@ describe('flattenActivities - without meta', () => {
       ['a', '2026-05-01', '2026-05-03'],
       ['d', '2026-05-05', '2026-05-05'],
     ]);
-    expect(flattened.map(({ sourceIds }) => sourceIds)).toEqual([['a', 'b', 'c'], undefined]);
+    expect(flattened.map(({ sourceIds }) => sourceIds)).toEqual([['a', 'b', 'c'], ['d']]);
     expect(flattened[0]?.meta).toEqual({ totalKm: undefined, fractionByDateByCountry: { '2026-05-01': { pl: 1 } } });
   });
 
@@ -146,7 +146,7 @@ describe('flattenActivities - with meta', () => {
       ['walk-1', '2026-05-02', 8],
       ['ride', '2026-05-01', 40],
     ]);
-    expect(flattened.map(({ sourceIds }) => sourceIds)).toEqual([['walk-1', 'walk-2'], undefined]);
+    expect(flattened.map(({ sourceIds }) => sourceIds)).toEqual([['walk-1', 'walk-2'], ['ride']]);
   });
 
   it('keeps activities with and without meta apart', () => {
