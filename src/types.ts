@@ -13,15 +13,18 @@ export type MetadataPlace = {
   tripsKeys: string[];
 };
 
+// Km, "all" is always there (0 without distance), activity types only when known, e.g. { all: 12, bike: 12 }
+export type DistanceByActivity = { all: number } & { [activityType: string]: number };
+
 export type MetadataDay = {
   date: DateYYYYMMDD;
   countriesCodes: string[];
   countriesUnlockedThisDay: string[];
   placeKeys: string[];
   tripsKeys: string[];
-  // Km, "all" is always there (0 without distance), activity types only when known, e.g. { pl: { all: 12, bike: 12 } }
+  // e.g. { pl: { all: 12, bike: 12 } }
   distanceByCountryByActivity: {
-    [countryCode: string]: ({ all: number } & { [activityType: string]: number }) | undefined;
+    [countryCode: string]: DistanceByActivity | undefined;
   };
 };
 

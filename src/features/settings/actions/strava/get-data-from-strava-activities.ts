@@ -26,7 +26,14 @@ type TotalDaysByCountry = {
 
 type Response = Pick<
   DataStoreState,
-  'placesByKey' | 'dataByDay' | 'tripsByKey' | 'daysByCountry' | 'daysByCountryByMonthByYear' | 'unlockingDateByCountry'
+  | 'placesByKey'
+  | 'dataByDay'
+  | 'tripsByKey'
+  | 'daysByCountry'
+  | 'daysByCountryByMonthByYear'
+  | 'unlockingDateByCountry'
+  | 'totalKmByActivityType'
+  | 'totalKmByCountryByActivityType'
 > & {
   totalDaysByCountry: TotalDaysByCountry;
 };
@@ -156,6 +163,8 @@ export const getDataFromStravaActivities = (items: IntegrationStravaActivity[]):
         dataByDay: {},
         tripsByKey: {},
         totalDaysByCountry: {},
+        totalKmByActivityType: { all: 0 },
+        totalKmByCountryByActivityType: {},
         daysByCountry: {},
         daysByCountryByMonthByYear: {},
         unlockingDateByCountry: {},
