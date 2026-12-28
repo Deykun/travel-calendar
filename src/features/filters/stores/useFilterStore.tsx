@@ -82,7 +82,9 @@ export type FiltersStoreState = {
       maxCountriesUnlockedInDay: number;
       maxYearsAbroadInDay: number;
       totalDistanceByActivityType: DistanceByActivity;
+      // Best MM-DD, years summed, e.g. 05-01: 30 km (2023) + 50 km (2024) = 80
       maxTotalDistanceInDayByActivityType: DistanceByActivity;
+      // Best YYYY-MM-DD, e.g. 2024-05-01: 50
       maxDistanceInOneDayByActivityType: DistanceByActivity;
       activeDays: DateMMDD[];
       countriesCodes: string[];
