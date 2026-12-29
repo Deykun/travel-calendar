@@ -7,6 +7,7 @@ import IconTravel from '@/components/icons/IconTravel';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
 import { AppIntro } from '@/features/app-intro/components/AppIntro';
 import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
+import { DistanceCountries } from '@/features/calendar/components/common/DistanceCountries';
 import { VisitedCountries } from '@/features/calendar/components/common/VisitedCountries';
 import { VisitedDays } from '@/features/calendar/components/common/VisitedDays';
 import { useTotalDays } from '@/features/filters/hooks/use-total-days/useTotalDays';
@@ -57,7 +58,12 @@ export function CalendarHeader() {
           'group',
         )}
       >
-        <VisitedCountries className="absolute top-5 left-5" place="year" />
+        <ModeVisibility mode="travel">
+          <VisitedCountries className="absolute top-5 left-5" place="year" />
+        </ModeVisibility>
+        <ModeVisibility mode="sport">
+          <DistanceCountries className="absolute top-5 left-5" place="year" />
+        </ModeVisibility>
         <div
           className={cn(
             'grid pointer-events-none',

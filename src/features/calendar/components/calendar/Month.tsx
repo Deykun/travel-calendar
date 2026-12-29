@@ -2,6 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FlagHover } from '@/components/flag-hover/FlagHover';
+import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
+import { DistanceCountries } from '@/features/calendar/components/common/DistanceCountries';
 import { VisitedCountries } from '@/features/calendar/components/common/VisitedCountries';
 import { VisitedDays } from '@/features/calendar/components/common/VisitedDays';
 import { useFlagsSimple } from '@/features/filters/hooks/useFlagsSimple';
@@ -67,25 +69,34 @@ export const Month = ({ className = '', month }: Props) => {
         )}
         onClick={handleClick}
       >
-        {shouldHighlightFlags ? (
-          <DifferenceMonthFlagHover flags={flagsToShow} from="bottom-left" monthNumber={month.monthNumber}>
-            <VisitedCountries
-              className={cn('duration-500', { 'text-white': isSidebarOpen })}
-              place="month"
-              monthNumber={month.monthNumber}
-              flags={flagsToShow}
-            />
-          </DifferenceMonthFlagHover>
-        ) : (
-          <FlagHover flags={flagsToShow} from="bottom-left">
-            <VisitedCountries
-              className={cn('duration-500', { 'text-white': isSidebarOpen })}
-              place="month"
-              monthNumber={month.monthNumber}
-              flags={flagsToShow}
-            />
-          </FlagHover>
-        )}
+        <ModeVisibility mode="travel">
+          {shouldHighlightFlags ? (
+            <DifferenceMonthFlagHover flags={flagsToShow} from="bottom-left" monthNumber={month.monthNumber}>
+              <VisitedCountries
+                className={cn('duration-500', { 'text-white': isSidebarOpen })}
+                place="month"
+                monthNumber={month.monthNumber}
+                flags={flagsToShow}
+              />
+            </DifferenceMonthFlagHover>
+          ) : (
+            <FlagHover flags={flagsToShow} from="bottom-left">
+              <VisitedCountries
+                className={cn('duration-500', { 'text-white': isSidebarOpen })}
+                place="month"
+                monthNumber={month.monthNumber}
+                flags={flagsToShow}
+              />
+            </FlagHover>
+          )}
+        </ModeVisibility>
+        <ModeVisibility mode="sport">
+          <DistanceCountries
+            className={cn('duration-500', { 'text-white': isSidebarOpen })}
+            place="month"
+            monthNumber={month.monthNumber}
+          />
+        </ModeVisibility>
       </button>
       <h2 className={cn('text-2xl text-white', 'font-semibold mb-4')}>{t(month.name)} </h2>
       <VisitedDays
