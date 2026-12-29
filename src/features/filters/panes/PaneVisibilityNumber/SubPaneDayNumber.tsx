@@ -19,6 +19,7 @@ type Props = {
 
 export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
+  const countriesVisited = useFiltersStore((store) => store.filtered.summary.countriesCodes.length);
   const counterShouldShowFilter = useCounterShouldShowFilter();
   const totalKmByActivityType = useDataStore((store) => store.totalKmByActivityType);
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
@@ -76,7 +77,10 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
             onChange={() => setCounterShouldShow('totalDistance')}
             isDisabled={!hasDistance}
           >
-            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalDistance')}</div>
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+              {t('summary.totalDistance')}
+              <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
+            </div>
           </Radiobox>
           <Radiobox
             isActive={counterShouldShow === 'totalDistanceInOneDay'}
@@ -85,20 +89,23 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
           >
             <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalDistanceInOneDay')}</div>
           </Radiobox>
-          <Radiobox
-            isActive={counterShouldShow === 'totalDistanceInOneDayInOneCountry'}
-            onChange={() => setCounterShouldShow('totalDistanceInOneDayInOneCountry')}
-            isDisabled={!hasDistance}
-          >
-            <div className={cn('flex flex-col gap-1', 'text-wrap')}>
-              {t('summary.totalDistanceInOneDayInOneCountry')}
-            </div>
-          </Radiobox>
+          {countriesVisited > 1 && (
+            <Radiobox
+              isActive={counterShouldShow === 'totalDistanceInOneDayInOneCountry'}
+              onChange={() => setCounterShouldShow('totalDistanceInOneDayInOneCountry')}
+              isDisabled={!hasDistance}
+            >
+              <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+                {t('summary.totalDistanceInOneDayInOneCountry')}
+              </div>
+            </Radiobox>
+          )}
         </ModeVisibility>
       </Pane.List>
+
       {/* 2 because - all and activity type are one */}
       {activityTypes.length > 2 && (
-        <>
+        <ModeVisibility mode="sport">
           <Pane.Subtitle className="mt-3">{t('summary.totalDistance.activityTypes')}</Pane.Subtitle>
           <Pane.List>
             {activityTypes.map((activityType) => (
@@ -118,7 +125,7 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
               </Radiobox>
             ))}
           </Pane.List>
-        </>
+        </ModeVisibility>
       )}
     </>
   );

@@ -43,6 +43,7 @@
   "summary.lastYearAbroad": "Last year abroad",
   "summary.totalFirstVisitCountriesAbroad": "First day in a country",
   "summary.totalDistance": "Total distance in km",
+  "summary.totalDistance.tip": "Total from all years.",
   "summary.totalDistance.activityTypes": "Total distance for",
   "summary.totalDistanceInOneDay": "Most km in 1 day",
   "summary.totalDistanceInOneDayInOneCountry": "Most km in 1 country in 1 day",
