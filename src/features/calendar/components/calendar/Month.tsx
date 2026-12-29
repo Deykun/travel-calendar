@@ -61,7 +61,7 @@ export const Month = ({ className = '', month }: Props) => {
     <article className={cn('p-5 pt-3', 'bg-[#111110]', 'text-center', 'rounded-lg', 'relative hover:z-10', className)}>
       <button
         className={cn(
-          'absolute top-4 left-5 z-5',
+          'absolute top-5 left-5 z-5',
           'translate-y-0 has-data-[type=difference]:-translate-y-1',
           'duration-300',
         )}
@@ -90,7 +90,7 @@ export const Month = ({ className = '', month }: Props) => {
       <h2 className={cn('text-2xl text-white', 'font-semibold mb-4')}>{t(month.name)} </h2>
       <VisitedDays
         className={cn(
-          'absolute top-4 right-5',
+          'absolute top-5 right-5',
           'translate-y-0 has-data-[type=difference]:-translate-y-1',
           'duration-300',
         )}

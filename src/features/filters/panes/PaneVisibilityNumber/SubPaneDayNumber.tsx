@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Radiobox } from '@/components/radiobox/Radiobox';
+import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
 import usePreferencesStore, {
   setCounterShouldShow,
   setCounterShouldShowFilter,
@@ -35,57 +36,52 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
     <>
       <Pane.Subtitle className={subtitleClassName}>{t('preferences.theDayNumber.title')}</Pane.Subtitle>
       <Pane.List>
-        <Radiobox
-          isActive={counterShouldShow === 'numberOfCountries'}
-          onChange={() => setCounterShouldShow('numberOfCountries')}
-        >
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalCountries')}</div>
-        </Radiobox>
-        <Radiobox isActive={counterShouldShow === 'yearsAbroad'} onChange={() => setCounterShouldShow('yearsAbroad')}>
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalYearsAbroad')}</div>
-        </Radiobox>
-        <Radiobox
-          isActive={counterShouldShow === 'yearOfUnlocking'}
-          onChange={() => setCounterShouldShow('yearOfUnlocking')}
-        >
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.yearOfUnlocking')}</div>
-        </Radiobox>
-        <Radiobox
-          isActive={counterShouldShow === 'lastYearAbroad'}
-          onChange={() => setCounterShouldShow('lastYearAbroad')}
-        >
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.lastYearAbroad')}</div>
-        </Radiobox>
-        <Radiobox
-          isActive={counterShouldShow === 'numberOfUnlockedCountries'}
-          onChange={() => setCounterShouldShow('numberOfUnlockedCountries')}
-        >
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.numberOfUnlockedCountries')}</div>
-        </Radiobox>
-        {isStravaIntegration && (
-          <>
-            <Radiobox
-              isActive={counterShouldShow === 'totalDistance'}
-              onChange={() => setCounterShouldShow('totalDistance')}
-              isDisabled={!hasDistance}
-            >
-              <div className={cn('flex flex-col gap-1', 'text-wrap')}>
-                {t('summary.totalDistance')}
-                <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
-              </div>
-            </Radiobox>
-            <Radiobox
-              isActive={counterShouldShow === 'totalDistanceInOneDay'}
-              onChange={() => setCounterShouldShow('totalDistanceInOneDay')}
-              isDisabled={!hasDistance}
-            >
-              <div className={cn('flex flex-col gap-1', 'text-wrap')}>
-                {t('summary.totalDistanceInOneDay')}
-                <small className="opacity-75">{t('summary.totalDistance.tip')}</small>
-              </div>
-            </Radiobox>
-          </>
-        )}
+        <ModeVisibility mode="travel">
+          <Radiobox
+            isActive={counterShouldShow === 'numberOfCountries'}
+            onChange={() => setCounterShouldShow('numberOfCountries')}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalCountries')}</div>
+          </Radiobox>
+          <Radiobox isActive={counterShouldShow === 'yearsAbroad'} onChange={() => setCounterShouldShow('yearsAbroad')}>
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalYearsAbroad')}</div>
+          </Radiobox>
+          <Radiobox
+            isActive={counterShouldShow === 'yearOfUnlocking'}
+            onChange={() => setCounterShouldShow('yearOfUnlocking')}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.yearOfUnlocking')}</div>
+          </Radiobox>
+          <Radiobox
+            isActive={counterShouldShow === 'lastYearAbroad'}
+            onChange={() => setCounterShouldShow('lastYearAbroad')}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.lastYearAbroad')}</div>
+          </Radiobox>
+          <Radiobox
+            isActive={counterShouldShow === 'numberOfUnlockedCountries'}
+            onChange={() => setCounterShouldShow('numberOfUnlockedCountries')}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.numberOfUnlockedCountries')}</div>
+          </Radiobox>
+        </ModeVisibility>
+
+        <ModeVisibility mode="sport">
+          <Radiobox
+            isActive={counterShouldShow === 'totalDistance'}
+            onChange={() => setCounterShouldShow('totalDistance')}
+            isDisabled={!hasDistance}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalDistance')}</div>
+          </Radiobox>
+          <Radiobox
+            isActive={counterShouldShow === 'totalDistanceInOneDay'}
+            onChange={() => setCounterShouldShow('totalDistanceInOneDay')}
+            isDisabled={!hasDistance}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalDistanceInOneDay')}</div>
+          </Radiobox>
+        </ModeVisibility>
       </Pane.List>
       {/* 2 because - all and activity type are one */}
       {activityTypes.length > 2 && (

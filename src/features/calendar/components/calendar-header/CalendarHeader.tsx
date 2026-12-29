@@ -6,6 +6,7 @@ import IconPlus from '@/components/icons/IconPlus';
 import IconTravel from '@/components/icons/IconTravel';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
 import { AppIntro } from '@/features/app-intro/components/AppIntro';
+import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
 import { VisitedCountries } from '@/features/calendar/components/common/VisitedCountries';
 import { VisitedDays } from '@/features/calendar/components/common/VisitedDays';
 import { useTotalDays } from '@/features/filters/hooks/use-total-days/useTotalDays';
@@ -89,7 +90,9 @@ export function CalendarHeader() {
           <IconGear />
         </Button>
       </div>
-      <StreaksSummary />
+      <ModeVisibility mode="travel">
+        <StreaksSummary />
+      </ModeVisibility>
       <div
         className={cn(
           'col-span-4 my-6',
@@ -98,43 +101,52 @@ export function CalendarHeader() {
           hasDistance ? '@min-[920px]:grid-cols-3' : '@min-[920px]:grid-cols-4',
         )}
       >
-        <div className="flex flex-col gap-3 items-center">
-          <IconTravel
-            total={percentageAbroad > 0 && percentageAbroad < 1 ? 1 : percentageAbroad}
-            visualTotal={`${percentageAbroad}%`}
-            classNameSize="size-12 text-2xl"
-            shouldShowAllNumbers
-          />
-          <h3
-            className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}
-            title={`${totalDaysAbroad} / ${totalDays}`}
-          >
-            {t('summary.percentageAbroad')}
-          </h3>
-        </div>
-        <div className="flex flex-col gap-3 items-center">
-          <IconTravel total={maxCountriesInDay} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
-          <h3 className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}>
-            {t('summary.maxCountriesInDay')}
-          </h3>
-        </div>
-        <div className="flex flex-col gap-3 items-center">
-          <IconTravel total={maxYearsAbroadInDay} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
-          <h3 className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}>
-            {t('summary.maxYearsAbroadInDay')}
-          </h3>
-        </div>
-        <div className="flex flex-col gap-3 items-center">
-          <span className="relative">
-            <IconTravel total={unlockedCountriesTotal} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
-            <IconTravelWrapper className={cn('absolute -bottom-2 -right-2 z-1 size-5', 'bg-[#178001] text-white')}>
-              <IconPlus />
-            </IconTravelWrapper>
-          </span>
-          <h3 className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}>
-            {t('summary.newCountries')}
-          </h3>
-        </div>
+        <ModeVisibility mode="travel">
+          <div className="flex flex-col gap-3 items-center">
+            <IconTravel
+              total={percentageAbroad > 0 && percentageAbroad < 1 ? 1 : percentageAbroad}
+              visualTotal={`${percentageAbroad}%`}
+              classNameSize="size-12 text-2xl"
+              shouldShowAllNumbers
+            />
+            <h3
+              className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}
+              title={`${totalDaysAbroad} / ${totalDays}`}
+            >
+              {t('summary.percentageAbroad')}
+            </h3>
+          </div>
+        </ModeVisibility>
+        <ModeVisibility mode="travel">
+          <div className="flex flex-col gap-3 items-center">
+            <IconTravel total={maxCountriesInDay} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
+            <h3 className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}>
+              {t('summary.maxCountriesInDay')}
+            </h3>
+          </div>
+        </ModeVisibility>
+
+        <ModeVisibility mode="travel">
+          <div className="flex flex-col gap-3 items-center">
+            <IconTravel total={maxYearsAbroadInDay} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
+            <h3 className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}>
+              {t('summary.maxYearsAbroadInDay')}
+            </h3>
+          </div>
+        </ModeVisibility>
+        <ModeVisibility mode="travel">
+          <div className="flex flex-col gap-3 items-center">
+            <span className="relative">
+              <IconTravel total={unlockedCountriesTotal} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
+              <IconTravelWrapper className={cn('absolute -bottom-2 -right-2 z-1 size-5', 'bg-[#178001] text-white')}>
+                <IconPlus />
+              </IconTravelWrapper>
+            </span>
+            <h3 className={cn('text-xs md:text-sm', 'text-white font-semibold whitespace-nowrap')}>
+              {t('summary.newCountries')}
+            </h3>
+          </div>
+        </ModeVisibility>
         {hasDistance && (
           <>
             <div className="flex flex-col gap-3 items-center">

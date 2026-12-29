@@ -51,10 +51,10 @@ export const Progressbar = ({ value, total, className = '', startedAt, children 
         />
       </div>
       {(children !== undefined || remainingSeconds !== undefined) && (
-        <div className={cn('flex justify-between gap-2', 'text-xs text-[#b3b3a8] tracking-wider')}>
+        <div className={cn('flex flex-wrap justify-between gap-2', 'text-xs text-[#b3b3a8] tracking-wider')}>
           <div className="flex gap-2 min-w-0">{children}</div>
           {remainingSeconds !== undefined && (
-            <span className="shrink-0">{t('progress.remaining', { count: remainingSeconds })}</span>
+            <span className="ml-auto shrink-0">{t('progress.remaining', { count: remainingSeconds })}</span>
           )}
         </div>
       )}

@@ -16,7 +16,10 @@ export type FlagsSortOption = 'lastVisited' | 'rarest';
 
 export type FlagsDisplayMode = 'single' | 'sharp' | 'blend';
 
+export type CalendarMode = 'travel' | 'sport';
+
 export type PreferencesStoreState = {
+  mode: CalendarMode;
   calendar: {
     counterShouldShow: CounterShowOption;
     counterShouldShowFilter: string;
@@ -49,6 +52,7 @@ export type PreferencesStoreState = {
 };
 
 const emptyStore: PreferencesStoreState = {
+  mode: 'travel',
   calendar: {
     counterShouldShow: 'numberOfCountries',
     counterShouldShowFilter: 'all',
@@ -96,6 +100,10 @@ export const resetPreferencesStore = () => {
   usePreferencesStore.setState({
     ...emptyStore,
   });
+};
+
+export const setCalendarMode = (mode: CalendarMode) => {
+  usePreferencesStore.setState({ mode });
 };
 
 export const toggleShouldShowHomeInSidebar = () => {
