@@ -13,6 +13,7 @@ export type FlagData = {
   from: number;
   to: number;
   tripsKeys: string[];
+  distance?: number;
   wasUnlocked?: boolean;
   isDifference?: boolean;
   hasAbroadTravel?: boolean;
@@ -27,7 +28,7 @@ export function useFlagsForDay(dayKey: DateMMDD, shouldForceShowHome?: boolean) 
     (store) => store.filtered.summaryByDay[dayKey]?.sourceDates || EMPTY_YYYYMMDD_ARRAY,
   );
   const countriesUnlockedThisDay = useFiltersStore(
-    (store) => store.filtered.summaryByDay[dayKey]?.countriesUnlockedThisDay || EMPTY_ARRAY,
+    (store) => store.filtered.summaryByDay[dayKey]?.byYear?.meta.countriesUnlockedThisDay || EMPTY_ARRAY,
   );
   const dataByDay = useDataStore((store) => store.dataByDay);
 

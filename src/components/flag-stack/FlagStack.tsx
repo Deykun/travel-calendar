@@ -41,7 +41,8 @@ export const FlagStack = ({
     const flagsUnique = getUniqueFlags(flagsSorted);
 
     if (counterShouldShow === 'totalFirstVisitCountriesAbroad') {
-      const lastUnlockedCountries = flagsUnique.filter((flag) => flag.wasUnlocked);
+      // A later visit of the same country comes first and isn't marked as unlocked
+      const lastUnlockedCountries = getUniqueFlags(flagsSorted.filter((flag) => flag.wasUnlocked));
       return {
         sortedFlags: lastUnlockedCountries.length > 0 ? lastUnlockedCountries : flagsUnique,
         shouldBeMuted: lastUnlockedCountries.length === 0 && !isActive,

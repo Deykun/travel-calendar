@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import useFiltersStore, { resetFilterStore } from '@/features/filters/stores/useFilterStore';
+import { getYearsAbroad } from '@/features/filters/utils/get-years-abroad';
 import type { DateYYYYMMDD, MetadataDay } from '@/types';
 
 import type { DataStoreState } from '../../stores/useDateStore';
@@ -58,5 +59,40 @@ describe('getFiltered', () => {
     expect(summaryByMonth[5]?.totalDistanceByActivityType).toEqual({ bike: 80, all: 80 });
     expect(summaryByMonth[5]?.maxDistanceInOneYearByActivityType).toEqual({ bike: 50, all: 50 });
     expect(summaryByMonth[5]?.maxDistanceInOneDayByActivityType).toEqual({ bike: 50, all: 50 });
+  });
+
+  it('groups day distance by year and by country', () => {
+    const { summaryByDay } = getFiltered(dataByDay).filtered;
+
+    expect(summaryByDay['05-01']?.byYear).toEqual({
+      meta: {
+        byActivity: { bike: 80, all: 80 },
+        byCountry: { pl: { countryCode: 'pl', byActivity: { bike: 80, all: 80 } } },
+        countriesUnlockedThisDay: [],
+        indexInSortingByUnlocking: 1,
+      },
+      2023: {
+        meta: { byActivity: { bike: 30, all: 30 } },
+        byCountry: { pl: { countryCode: 'pl', byActivity: { bike: 30, all: 30 } } },
+      },
+      2024: {
+        meta: { byActivity: { bike: 50, all: 50 } },
+        byCountry: { pl: { countryCode: 'pl', byActivity: { bike: 50, all: 50 } } },
+      },
+    });
+  });
+
+  it('keeps only years abroad in day summary', () => {
+    useFiltersStore.setState((state) => ({
+      activeFilters: { ...state.activeFilters, homeCountriesCodes: ['pl'] },
+    }));
+
+    const { summaryByDay } = getFiltered(dataByDay).filtered;
+
+    expect(getYearsAbroad(summaryByDay['05-01']?.byYear)).toEqual([]);
+    expect(getYearsAbroad(summaryByDay['05-02']?.byYear)).toEqual(['2023']);
+    expect(summaryByDay['05-02']?.byYear.meta.byCountry).toEqual({
+      de: { countryCode: 'de', byActivity: { walk: 5, all: 5 } },
+    });
   });
 });

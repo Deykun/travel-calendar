@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getDayValueFromKm, getShortKmLabel } from '@/utils/distance';
 import { cn } from '@/utils/tailwind';
 
 import IconForward from '../icons/IconForward';
@@ -14,6 +15,7 @@ type Props = {
   className?: string;
   countryCode: string;
   shouldShowHomeMarker?: boolean;
+  distance?: number;
   wasUnlocked?: boolean;
   hasAbroadTravel?: boolean;
 };
@@ -22,6 +24,7 @@ export const ImageFlag = ({
   className = '',
   countryCode,
   shouldShowHomeMarker = false,
+  distance = 0,
   wasUnlocked = false,
   hasAbroadTravel = false,
 }: PropsWithChildren<Props>) => {
@@ -57,8 +60,23 @@ export const ImageFlag = ({
       {shouldShowHomeMarker && (
         <IconTravel className="absolute -bottom-1 -right-1 z-10" classNameSize="size-5" total={0} />
       )}
+      {distance > 0 && (
+        <IconTravel
+          className="absolute -bottom-1 -left-1 z-10 scale-75 origin-bottom-left"
+          total={getDayValueFromKm(distance)}
+          visualTotal={getShortKmLabel(distance)}
+          shouldShowAllNumbers
+        />
+      )}
       {hasAbroadTravel && (
-        <IconTravelWrapper className={cn('absolute -bottom-1 -left-1 z-10 size-4', 'bg-[#4173b3] text-black')}>
+        <IconTravelWrapper
+          className={cn(
+            'absolute -left-1 z-10 size-4',
+            'bg-[#4173b3] text-black',
+            // Distance takes the bottom left corner
+            distance > 0 ? '-top-1' : '-bottom-1',
+          )}
+        >
           <IconForward />
         </IconTravelWrapper>
       )}

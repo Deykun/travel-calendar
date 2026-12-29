@@ -13,22 +13,38 @@ import type {
   DistanceByActivityByYearByCountry,
 } from '@/types';
 
+type SummaryDayByCountry = {
+  [countryCode: string]: {
+    countryCode: string;
+    byActivity: DistanceByActivity;
+  };
+};
+
+export type SummaryDayYear = {
+  meta: {
+    // Total for year
+    byActivity: DistanceByActivity;
+  };
+  // Total for year for country
+  byCountry: SummaryDayByCountry;
+};
+
 export type SummaryDay = {
   dayKey: DateMMDD;
-  countriesCodes: string[];
-  countriesUnlockedThisDay: string[];
-  countriesCodesByYear: {
-    [year: number | string]: string[];
-  };
-  yearsAbroad: string[];
   sourceDates: DateYYYYMMDD[];
-  indexInSortingByUnlocking: number | undefined;
   totalDays: number;
-  totalDaysAbroad: number;
-  totalUnlockedCountries: number;
-  totalDistanceByActivityType: DistanceByActivity;
-  totalDistanceByActivityTypeByYearByCountry: DistanceByActivityByYearByCountry;
-  maxDistanceInOneDayByActivityType: DistanceByActivity;
+  // Only years abroad have an entry
+  byYear: {
+    meta: {
+      // Total from all years all countries
+      byActivity: DistanceByActivity;
+      // Total from all years
+      byCountry: SummaryDayByCountry;
+      countriesUnlockedThisDay: string[];
+      indexInSortingByUnlocking: number | undefined;
+    };
+    [year: `${number}`]: SummaryDayYear;
+  };
 };
 
 type SummaryMonth = {
