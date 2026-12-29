@@ -104,7 +104,7 @@ export const setPreferencesForCalendarMode = (mode: CalendarMode) => {
     calendar: {
       ...state.calendar,
       counterShouldShow: mode === 'travel' ? 'totalCountriesAbroad' : 'totalDistanceInOneDay',
-      counterShouldShowFilter: '',
+      counterShouldShowFilter: 'all',
     },
   }));
 };

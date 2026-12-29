@@ -236,6 +236,10 @@ export const refreshFiltered = () => {
 };
 
 export const setCalendarMode = (mode: CalendarMode) => {
+  if (useFiltersStore.getState().mode === mode) {
+    return;
+  }
+
   useFiltersStore.setState({ mode });
   setPreferencesForCalendarMode(mode);
 
