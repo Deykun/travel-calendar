@@ -23,7 +23,10 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const totalKmByActivityType = useDataStore((store) => store.totalKmByActivityType);
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
   const activityTypes = Object.keys(totalKmByActivityType ?? {});
-  const isActivityTypesActive = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
+  const isActivityTypesActive =
+    counterShouldShow === 'totalDistance' ||
+    counterShouldShow === 'totalDistanceInOneDay' ||
+    counterShouldShow === 'totalDistanceInOneDayInOneCountry';
   const maxTotalDistanceInDayByActivityType = useFiltersStore(
     (store) => store.filtered.summary.maxTotalDistanceInDayByActivityType,
   );
@@ -81,6 +84,15 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
             isDisabled={!hasDistance}
           >
             <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalDistanceInOneDay')}</div>
+          </Radiobox>
+          <Radiobox
+            isActive={counterShouldShow === 'totalDistanceInOneDayInOneCountry'}
+            onChange={() => setCounterShouldShow('totalDistanceInOneDayInOneCountry')}
+            isDisabled={!hasDistance}
+          >
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+              {t('summary.totalDistanceInOneDayInOneCountry')}
+            </div>
           </Radiobox>
         </ModeVisibility>
       </Pane.List>

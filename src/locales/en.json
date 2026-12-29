@@ -45,6 +45,7 @@
   "summary.totalDistance": "Total distance in km",
   "summary.totalDistance.activityTypes": "Total distance for",
   "summary.totalDistanceInOneDay": "Most km in 1 day",
+  "summary.totalDistanceInOneDayInOneCountry": "Most km in 1 country in 1 day",
   "summary.km": "{{value}} km",
   "summary.maxCountriesInDay": "Most countries in 1 day",
   "summary.maxYearsAbroadInDay": "Most years in 1 day",

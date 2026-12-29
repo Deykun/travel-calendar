@@ -43,6 +43,12 @@ export const useMaxTotal = () => {
       );
     }
 
+    if (counterShouldShow === 'totalDistanceInOneDayInOneCountry') {
+      return getDayValueFromKm(
+        store.filtered.summary.maxDistanceInOneCountryInOneDayByActivityType?.[counterShouldShowFilter] || 0,
+      );
+    }
+
     return store.filtered.summary.maxYearsAbroadInDay;
   });
 

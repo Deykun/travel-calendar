@@ -24,6 +24,7 @@ const titleByCountryShouldShow: Record<CounterShowOption, string> = {
   lastYearAbroad: 'summary.lastYearAbroad',
   totalDistance: 'summary.totalDistance',
   totalDistanceInOneDay: 'summary.totalDistanceInOneDay',
+  totalDistanceInOneDayInOneCountry: 'summary.totalDistanceInOneDayInOneCountry',
 };
 
 export const Calendar = ({ className }: Props) => {
@@ -45,7 +46,10 @@ export const Calendar = ({ className }: Props) => {
       return { title: 'summary.abroad' };
     }
 
-    const isDistance = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
+    const isDistance =
+      counterShouldShow === 'totalDistance' ||
+      counterShouldShow === 'totalDistanceInOneDay' ||
+      counterShouldShow === 'totalDistanceInOneDayInOneCountry';
     if (isDistance && counterShouldShowFilter !== 'all') {
       return { title: titleByCountryShouldShow[counterShouldShow], subtitle: counterShouldShowFilter };
     }

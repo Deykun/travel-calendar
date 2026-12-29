@@ -10,7 +10,8 @@ export type CounterShowOption =
   | 'lastYearAbroad'
   | 'totalFirstVisitCountriesAbroad'
   | 'totalDistance'
-  | 'totalDistanceInOneDay';
+  | 'totalDistanceInOneDay'
+  | 'totalDistanceInOneDayInOneCountry';
 
 export type FlagsSortOption = 'lastVisited' | 'rarest';
 

@@ -12,7 +12,7 @@ export const useShouldShowFlags = () => {
     const isSportMode = mode === 'sport';
     if (isSportMode) {
       return {
-        shouldShowFlags: false,
+        shouldShowFlags: counterShouldShow === 'totalDistanceInOneDayInOneCountry',
         isDisabled: true,
       };
     }

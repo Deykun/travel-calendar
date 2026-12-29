@@ -51,6 +51,7 @@
   "summary.totalDistance": "Przebyty dystans w km",
   "summary.totalDistance.activityTypes": "Dystans z aktywności",
   "summary.totalDistanceInOneDay": "Rekord km w 1 dniu",
+  "summary.totalDistanceInOneDayInOneCountry": "Rekord km w 1 kraju w 1 dniu",
   "summary.km": "{{value}} km",
   "summary.maxCountriesInDay": "Rekord krajów w 1 dniu",
   "summary.maxYearsAbroadInDay": "Rekord lat w 1 dniu",

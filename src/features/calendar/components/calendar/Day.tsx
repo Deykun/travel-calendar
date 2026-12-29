@@ -45,26 +45,46 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
 
   const { totalCountries, totalYearsAbroad, distance } = useMemo(() => {
     const yearsAbroad = getYearsAbroad(byYear);
+    let distance = byYear?.meta.byActivity[counterShouldShowFilter] || 0;
+
+    if (counterShouldShow === 'totalDistanceInOneDay') {
+      distance = Math.max(
+        0,
+        ...yearsAbroad.map((year) => byYear?.[year]?.meta.byActivity[counterShouldShowFilter] || 0),
+      );
+    }
+
+    if (counterShouldShow === 'totalDistanceInOneDayInOneCountry') {
+      distance = Math.max(
+        0,
+        ...yearsAbroad.flatMap((year) =>
+          Object.values(byYear?.[year]?.byCountry ?? {}).map(
+            ({ byActivity }) => byActivity[counterShouldShowFilter] || 0,
+          ),
+        ),
+      );
+    }
 
     return {
       totalCountries: Object.keys(byYear?.meta.byCountry ?? {}).length,
       totalYearsAbroad: yearsAbroad.length,
-      distance:
-        counterShouldShow === 'totalDistanceInOneDay'
-          ? Math.max(0, ...yearsAbroad.map((year) => byYear?.[year]?.meta.byActivity[counterShouldShowFilter] || 0))
-          : byYear?.meta.byActivity[counterShouldShowFilter] || 0,
+      distance,
     };
   }, [byYear, counterShouldShow, counterShouldShowFilter]);
   const indexInSortingByUnlocking = byYear?.meta.indexInSortingByUnlocking || 0;
   const countriesUnlockedThisDay = byYear?.meta.countriesUnlockedThisDay || EMPTY_ARRAY;
 
   const { flags, isNewCountryActive } = useFlagsWithDistance(byYear, {
-    distanceMode: counterShouldShow === 'totalDistanceInOneDay' ? 'totalDay' : 'total',
+    distanceMode:
+      counterShouldShow === 'totalDistanceInOneDay' || counterShouldShow === 'totalDistanceInOneDayInOneCountry'
+        ? 'totalDay'
+        : 'total',
   });
 
   const isDifferenceDay = useIsDifferenceDay(dayKey);
 
-  const hasVisibleFlags = shouldShowFlags && flags.length > 0;
+  const hasNoDistanceInOneCountry = counterShouldShow === 'totalDistanceInOneDayInOneCountry' && distance === 0;
+  const hasVisibleFlags = shouldShowFlags && flags.length > 0 && !hasNoDistanceInOneCountry;
 
   const { total, shouldShowAllNumbers, visualTotal } = useMemo((): {
     total: number;
@@ -144,7 +164,11 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
       };
     }
 
-    if (counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay') {
+    if (
+      counterShouldShow === 'totalDistance' ||
+      counterShouldShow === 'totalDistanceInOneDay' ||
+      counterShouldShow === 'totalDistanceInOneDayInOneCountry'
+    ) {
       if (distance > 0) {
         return {
           total: getDayValueFromKm(distance),
