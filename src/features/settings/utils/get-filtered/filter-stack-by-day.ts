@@ -2,11 +2,11 @@ import { isAfter } from 'date-fns';
 import { isBefore } from 'date-fns/isBefore';
 
 import type { FiltersStoreState } from '@/features/filters/stores/useFilterStore';
-import type { DateYYYYMMDD, DistanceByActivity } from '@/types';
+import type { DateYYYYMMDD, DistanceByActivity, DistanceByActivityByCountry } from '@/types';
 import { mergeUnique } from '@/utils/array';
 import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
-import { getDateWithoutYear, getIsFuture, getMonthWithoutDay, stringDateToObject } from '../../../../utils/date';
+import { getDateWithoutYear, getIsFuture, stringDateToObject } from '../../../../utils/date';
 import type { DataStoreState } from '../../stores/useDateStore';
 import { closeCurrentStreak, extendCurrentStreak } from './core/streaks';
 import { extendYearSummary } from './core/year-summary';
@@ -81,17 +81,20 @@ export const filterStackByDay = (
       totalDaysAbroad: 0,
       totalUnlockedCountries: 0,
       totalDistanceByActivityType: { all: 0 },
+      totalDistanceByActivityTypeByYearByCountry: { all: {} },
       maxDistanceInOneDayByActivityType: { all: 0 },
     };
   }
 
   const distanceByActivityType: DistanceByActivity = { all: 0 };
+  const distanceByActivityTypeByCountry: DistanceByActivityByCountry = { all: distanceByActivityType };
 
   Object.entries(dataDay.distanceByCountryByActivity ?? {}).forEach(([countryCode, distanceByActivity]) => {
     if (!distanceByActivity || homeCountriesCodes.includes(countryCode)) {
       return;
     }
 
+    distanceByActivityTypeByCountry[countryCode] = distanceByActivity;
     addDistanceByActivity(distanceByActivityType, distanceByActivity);
   });
 
@@ -101,9 +104,13 @@ export const filterStackByDay = (
     distanceByActivityType,
   );
 
-  const monthNumber = getMonthWithoutDay(dayWithoutYear);
-  const totalDistanceByActivityTypeByYear = (stack.totalDistanceByActivityTypeByYearByMonth[monthNumber] ??= {});
-  addDistanceByActivity((totalDistanceByActivityTypeByYear[year] ??= { all: 0 }), distanceByActivityType);
+  const { totalDistanceByActivityTypeByYearByCountry } = stack.summaryByDay[dayWithoutYear];
+
+  Object.entries(distanceByActivityTypeByCountry).forEach(([countryCode, distanceByActivity]) => {
+    const totalDistanceByActivityTypeByYear = (totalDistanceByActivityTypeByYearByCountry[countryCode] ??= {});
+
+    addDistanceByActivity((totalDistanceByActivityTypeByYear[year] ??= { all: 0 }), distanceByActivity);
+  });
 
   stack.summaryByDay[dayWithoutYear].totalDays += 1;
   if (filteredCountriesForDay.length > 0) {

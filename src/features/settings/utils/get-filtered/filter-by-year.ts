@@ -1,11 +1,13 @@
 import type { FiltersStoreState, SummaryYear } from '@/features/filters/stores/useFilterStore';
 import type { DateMMDD } from '@/types';
-import { mergeUniqueAndSort } from '@/utils/array';
+import { filterEmpty, mergeUniqueAndSort } from '@/utils/array';
 import { getYearFromDate } from '@/utils/date';
+import { addDistanceByActivity } from '@/utils/distance';
 
-import type { StackByDay } from './types';
+import type { StackByDay, StackByMonth } from './types';
 
-type FilterByYearParams = Pick<StackByDay, 'dateOfUnlockingByCountry' | 'yearOfUnlockingByDateMMDD'>;
+type FilterByYearParams = Pick<StackByDay, 'dateOfUnlockingByCountry' | 'yearOfUnlockingByDateMMDD'> &
+  Pick<StackByMonth, 'summaryByMonth'>;
 
 type SummaryByYear = FiltersStoreState['filtered']['summaryByYear'];
 
@@ -19,6 +21,7 @@ const getOrCreateSummaryYear = (summaryByYear: SummaryByYear, year: number): Sum
   const created: SummaryYear = {
     countriesUnlocked: {},
     daysUnlocked: [],
+    totalDistanceByActivityTypeByCountry: { all: { all: 0 } },
   };
 
   summaryByYear[year] = created;
@@ -29,6 +32,7 @@ const getOrCreateSummaryYear = (summaryByYear: SummaryByYear, year: number): Sum
 export const filterByYear = ({
   dateOfUnlockingByCountry,
   yearOfUnlockingByDateMMDD,
+  summaryByMonth,
 }: FilterByYearParams): SummaryByYear => {
   const summaryByYear: SummaryByYear = {};
   Object.entries(dateOfUnlockingByCountry).forEach(([countryCode, dateYYYYMMDD]) => {
@@ -42,6 +46,23 @@ export const filterByYear = ({
 
     summaryYear.daysUnlocked = mergeUniqueAndSort(summaryYear.daysUnlocked, [dateMMDD as DateMMDD]);
   });
+
+  Object.values(summaryByMonth)
+    .filter(filterEmpty)
+    .forEach(({ totalDistanceByActivityTypeByYearByCountry }) => {
+      Object.entries(totalDistanceByActivityTypeByYearByCountry).forEach(
+        ([countryCode, totalDistanceByActivityTypeByYear]) => {
+          Object.entries(totalDistanceByActivityTypeByYear).forEach(([year, distanceByActivity]) => {
+            const { totalDistanceByActivityTypeByCountry } = getOrCreateSummaryYear(summaryByYear, Number(year));
+
+            addDistanceByActivity(
+              (totalDistanceByActivityTypeByCountry[countryCode] ??= { all: 0 }),
+              distanceByActivity,
+            );
+          });
+        },
+      );
+    });
 
   return summaryByYear;
 };

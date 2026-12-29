@@ -5,7 +5,13 @@ import type { MonthNumber } from '@/features/calendar/types';
 import { setPreferencesForCalendarMode } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { getFiltered } from '@/features/settings/utils/get-filtered';
-import type { DateMMDD, DateYYYYMMDD, DistanceByActivity } from '@/types';
+import type {
+  DateMMDD,
+  DateYYYYMMDD,
+  DistanceByActivity,
+  DistanceByActivityByCountry,
+  DistanceByActivityByYearByCountry,
+} from '@/types';
 
 export type SummaryDay = {
   dayKey: DateMMDD;
@@ -21,6 +27,7 @@ export type SummaryDay = {
   totalDaysAbroad: number;
   totalUnlockedCountries: number;
   totalDistanceByActivityType: DistanceByActivity;
+  totalDistanceByActivityTypeByYearByCountry: DistanceByActivityByYearByCountry;
   maxDistanceInOneDayByActivityType: DistanceByActivity;
 };
 
@@ -33,6 +40,7 @@ type SummaryMonth = {
   activeDays: DateMMDD[];
   total: number;
   totalDistanceByActivityType: DistanceByActivity;
+  totalDistanceByActivityTypeByYearByCountry: DistanceByActivityByYearByCountry;
   // Best YYYY-MM, e.g. 2024-05: 320
   maxDistanceInOneYearByActivityType: DistanceByActivity;
   // Best YYYY-MM-DD of the month, e.g. 2024-05-01: 50
@@ -44,6 +52,7 @@ export type SummaryYear = {
     [countryCode: string]: DateYYYYMMDD;
   };
   daysUnlocked: DateMMDD[];
+  totalDistanceByActivityTypeByCountry: DistanceByActivityByCountry;
 };
 
 export type StreakType = 'maxDays' | 'maxCountries';
@@ -94,6 +103,8 @@ export type FiltersStoreState = {
       maxTotalDistanceInDayByActivityType: DistanceByActivity;
       // Best YYYY-MM-DD, e.g. 2024-05-01: 50
       maxDistanceInOneDayByActivityType: DistanceByActivity;
+      // Best YYYY-MM-DD of a single country, e.g. 2024-05-01 pl: 40
+      maxDistanceInOneCountryInOneDayByActivityType: DistanceByActivity;
       activeDays: DateMMDD[];
       countriesCodes: string[];
       countriesCodesByYear: {
@@ -155,6 +166,7 @@ const emptyStore: FiltersStoreState = {
       totalDistanceByActivityType: { all: 0 },
       maxTotalDistanceInDayByActivityType: { all: 0 },
       maxDistanceInOneDayByActivityType: { all: 0 },
+      maxDistanceInOneCountryInOneDayByActivityType: { all: 0 },
       activeDays: [],
       countriesUnlocked: [],
       countriesCodes: [],

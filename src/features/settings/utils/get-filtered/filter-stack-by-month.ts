@@ -1,21 +1,19 @@
 import { getDaysInMonth } from '@/features/calendar/utils/get-days';
 import type { FiltersStoreState, SummaryDay } from '@/features/filters/stores/useFilterStore';
-import type { DistanceByActivity } from '@/types';
 import { mergeUnique, mergeUniqueAndSort } from '@/utils/array';
 import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
 import { getMonthWithoutDay } from '../../../../utils/date';
-import type { StackByDay, StackByMonth } from './types';
+import type { StackByMonth } from './types';
 
 type FilterStackByMonthParams = {
   activeFilters: FiltersStoreState['activeFilters'];
-  totalDistanceByActivityTypeByYearByMonth: StackByDay['totalDistanceByActivityTypeByYearByMonth'];
 };
 
 export const filterStackByMonth = (
   stack: StackByMonth,
   summaryDay: SummaryDay,
-  { activeFilters, totalDistanceByActivityTypeByYearByMonth }: FilterStackByMonthParams,
+  { activeFilters }: FilterStackByMonthParams,
 ): StackByMonth => {
   const { homeCountriesCodes } = activeFilters;
 
@@ -26,12 +24,6 @@ export const filterStackByMonth = (
   const monthNumber = getMonthWithoutDay(summaryDay.dayKey);
 
   if (!stack.summaryByMonth[monthNumber]) {
-    const maxDistanceInOneYearByActivityType: DistanceByActivity = { all: 0 };
-
-    Object.values(totalDistanceByActivityTypeByYearByMonth[monthNumber] ?? {}).forEach((distanceByActivity) => {
-      setMaxDistanceByActivity(maxDistanceInOneYearByActivityType, distanceByActivity);
-    });
-
     stack.summaryByMonth[monthNumber] = {
       monthNumber,
       countriesCodes: [],
@@ -39,7 +31,8 @@ export const filterStackByMonth = (
       activeDays: [],
       total: getDaysInMonth(monthNumber),
       totalDistanceByActivityType: { all: 0 },
-      maxDistanceInOneYearByActivityType,
+      totalDistanceByActivityTypeByYearByCountry: { all: {} },
+      maxDistanceInOneYearByActivityType: { all: 0 },
       maxDistanceInOneDayByActivityType: { all: 0 },
     };
   }
@@ -52,6 +45,28 @@ export const filterStackByMonth = (
     stack.summaryByMonth[monthNumber].maxDistanceInOneDayByActivityType,
     summaryDay.maxDistanceInOneDayByActivityType,
   );
+
+  const { totalDistanceByActivityTypeByYearByCountry, maxDistanceInOneYearByActivityType } =
+    stack.summaryByMonth[monthNumber];
+
+  Object.entries(summaryDay.totalDistanceByActivityTypeByYearByCountry).forEach(
+    ([countryCode, distanceByActivityTypeByYear]) => {
+      const totalDistanceByActivityTypeByYear = (totalDistanceByActivityTypeByYearByCountry[countryCode] ??= {});
+
+      Object.entries(distanceByActivityTypeByYear).forEach(([year, distanceByActivity]) => {
+        addDistanceByActivity((totalDistanceByActivityTypeByYear[year] ??= { all: 0 }), distanceByActivity);
+
+        if (countryCode !== 'all') {
+          setMaxDistanceByActivity(stack.summary.maxDistanceInOneCountryInOneDayByActivityType, distanceByActivity);
+        }
+      });
+    },
+  );
+
+  // Year totals only grow, so their running max ends as the max of the full month
+  Object.values(totalDistanceByActivityTypeByYearByCountry.all).forEach((distanceByActivity) => {
+    setMaxDistanceByActivity(maxDistanceInOneYearByActivityType, distanceByActivity);
+  });
 
   if (
     summaryDay.countriesCodes.filter((country) => homeCountriesCodes.includes(country) === false).length >
