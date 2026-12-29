@@ -7,6 +7,7 @@ import IconTravel from '@/components/icons/IconTravel';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
 import { AppIntro } from '@/features/app-intro/components/AppIntro';
 import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
+import { useModeVisibility } from '@/features/calendar-mode/hooks/useModeVisibility';
 import { DistanceCountries } from '@/features/calendar/components/common/DistanceCountries';
 import { VisitedCountries } from '@/features/calendar/components/common/VisitedCountries';
 import { VisitedDays } from '@/features/calendar/components/common/VisitedDays';
@@ -31,6 +32,7 @@ export function CalendarHeader() {
   const totalKm = useFiltersStore((store) => store.filtered.summary.totalDistanceByActivityType?.all || 0);
   const maxKmInOneDay = useFiltersStore((store) => store.filtered.summary.maxDistanceInOneDayByActivityType?.all || 0);
   const { from, to } = useTimeRange();
+  const isTravelActive = useModeVisibility('travel');
 
   const totalDays = useTotalDays();
 
@@ -100,12 +102,10 @@ export function CalendarHeader() {
         <StreaksSummary />
       </ModeVisibility>
       <div
-        className={cn(
-          'col-span-4 my-6',
-          'text-center text-white',
-          'grid grid-cols-2 gap-4 gap-y-12',
-          hasDistance ? '@min-[920px]:grid-cols-3' : '@min-[920px]:grid-cols-4',
-        )}
+        className={cn('col-span-4 my-6', 'text-center text-white', 'grid grid-cols-2 gap-4 gap-y-12', {
+          '@min-[920px]:grid-cols-3': isTravelActive && hasDistance,
+          '@min-[920px]:grid-cols-4': isTravelActive && !hasDistance,
+        })}
       >
         <ModeVisibility mode="travel">
           <div className="flex flex-col gap-3 items-center">
