@@ -5,11 +5,14 @@ import type { PanelFrom } from '@/components/flag-hover/FlagHoverPanel';
 import { FlagStack } from '@/components/flag-stack/FlagStack';
 import IconPlus from '@/components/icons/IconPlus';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
+import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
 import { useCounterShouldShowFilter } from '@/features/filters/hooks/useCounterShouldShowFilter';
 import { useFlagsSimple } from '@/features/filters/hooks/useFlagsSimple';
 import { useIsDifferenceDay } from '@/features/filters/hooks/useIsDifferenceDay';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
 import useFiltersStore from '@/features/filters/stores/useFilterStore';
+import { useShouldShowFlags } from '@/features/preferences/hooks/useShouldShowFlags';
+import { useShouldShowNumber } from '@/features/preferences/hooks/useShouldShowNumber';
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
 import { closeSidebar, openSidebar, useSidebarStore } from '@/features/sidebar/stores/useSidebarStore';
 import type { DateMMDD } from '@/types';
@@ -30,8 +33,8 @@ const HAS_ZERO_BUT_PRESENT = 0.001;
 export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   const { fromYear, toYear } = useTimeRange({ shouldUseDataFrom: true });
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
-  const shouldShowFlags = usePreferencesStore((store) => store.flags.shouldShowFlags);
-  const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
+  const { shouldShowFlags } = useShouldShowFlags();
+  const { shouldShowNumber } = useShouldShowNumber();
   const isSidebarOpen = useSidebarStore(
     (state) => state?.sidebar?.type === 'day' && state.sidebar.dayKey === dayKey && state.isCollapsed === false,
   );
@@ -239,20 +242,22 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
               shouldShowAllNumbers={shouldShowAllNumbers}
             />
           )}
-          {isNewCountryActive && (
-            <IconTravelWrapper
-              className={cn(
-                'absolute z-1',
-                hasVisibleFlags ? '-bottom-1 -right-1.5 size-3 p-0.5' : '-bottom-2 -right-2 size-3.75',
-                'bg-[#178001] text-white',
-                'starting:scale-0 scale-100',
-                'starting:opacity-0 opacity-100',
-                'duration-150 ease-in-out',
-              )}
-            >
-              <IconPlus />
-            </IconTravelWrapper>
-          )}
+          <ModeVisibility mode="travel">
+            {isNewCountryActive && (
+              <IconTravelWrapper
+                className={cn(
+                  'absolute z-1',
+                  hasVisibleFlags ? '-bottom-1 -right-1.5 size-3 p-0.5' : '-bottom-2 -right-2 size-3.75',
+                  'bg-[#178001] text-white',
+                  'starting:scale-0 scale-100',
+                  'starting:opacity-0 opacity-100',
+                  'duration-150 ease-in-out',
+                )}
+              >
+                <IconPlus />
+              </IconTravelWrapper>
+            )}
+          </ModeVisibility>
         </span>
         <p className={cn('text-sm tracking-wider duration-500')}>{dayNumber}</p>
       </FlagHover>

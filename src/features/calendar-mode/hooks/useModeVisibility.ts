@@ -1,3 +1,3 @@
-import usePreferencesStore, { type CalendarMode } from '@/features/preferences/stores/usePreferencesStore';
+import useFiltersStore, { type CalendarMode } from '@/features/filters/stores/useFilterStore';
 
-export const useModeVisibility = (mode: CalendarMode) => usePreferencesStore((store) => store.mode === mode);
+export const useModeVisibility = (mode: CalendarMode) => useFiltersStore((store) => store.mode === mode);

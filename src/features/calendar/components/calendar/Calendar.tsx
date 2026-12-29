@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCounterShouldShowFilter } from '@/features/filters/hooks/useCounterShouldShowFilter';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
+import { useShouldShowNumber } from '@/features/preferences/hooks/useShouldShowNumber';
 import usePreferencesStore, { type CounterShowOption } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { classNamesLayoutGap, classNamesLayoutGrid, classNamesLayoutPx } from '@/layouts/layout-app';
@@ -17,7 +18,7 @@ type Props = {
 
 const titleByCountryShouldShow: Record<CounterShowOption, string> = {
   totalCountriesAbroad: 'summary.totalCountries',
-  yearsAbroad: 'summary.totalYearsAbroad',
+  totalYearsAbroad: 'summary.totalYearsAbroad',
   totalFirstVisitCountriesAbroad: 'summary.totalFirstVisitCountriesAbroad',
   yearOfUnlocking: 'summary.yearOfUnlocking',
   lastYearAbroad: 'summary.lastYearAbroad',
@@ -31,7 +32,7 @@ export const Calendar = ({ className }: Props) => {
 
   const dataStatus = useDataStore((store) => store.status);
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
-  const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
+  const { shouldShowNumber } = useShouldShowNumber();
 
   const counterShouldShowFilter = useCounterShouldShowFilter();
 

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 import type { MonthNumber } from '@/features/calendar/types';
+import { setPreferencesForCalendarMode } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { getFiltered } from '@/features/settings/utils/get-filtered';
 import type { DateMMDD, DateYYYYMMDD, DistanceByActivity } from '@/types';
@@ -71,7 +72,10 @@ export type StreaksByType = {
   [type in StreakType]: StreakSummary[];
 };
 
+export type CalendarMode = 'travel' | 'sport';
+
 export type FiltersStoreState = {
+  mode: CalendarMode;
   activeFilters: {
     homeCountriesCodes: string[];
     shouldIncludeFuture: boolean;
@@ -134,6 +138,7 @@ export const getEmptyStreaksByType = (): StreaksByType => ({
 });
 
 const emptyStore: FiltersStoreState = {
+  mode: 'travel',
   activeFilters: {
     homeCountriesCodes: [],
     shouldIncludeFuture: false,
@@ -200,6 +205,13 @@ export const refreshFiltered = () => {
       ...general,
     },
   });
+};
+
+export const setCalendarMode = (mode: CalendarMode) => {
+  useFiltersStore.setState({ mode });
+  setPreferencesForCalendarMode(mode);
+
+  refreshFiltered();
 };
 
 export const setHomeCountriesCodes = (countriesCodes: string[]) => {

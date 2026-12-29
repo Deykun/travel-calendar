@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Checkbox } from '@/components/checkbox/Checkbox';
 import { Radiobox } from '@/components/radiobox/Radiobox';
+import { useShouldShowFlags } from '@/features/preferences/hooks/useShouldShowFlags';
 import usePreferencesStore, {
   type FlagsDisplayMode,
   setFlagsDisplayMode,
@@ -20,7 +21,7 @@ type Props = {
 const displayModes: FlagsDisplayMode[] = ['single', 'sharp', 'blend'];
 
 export function SubPaneFlags({ subtitleClassName }: Props) {
-  const shouldShowFlags = usePreferencesStore((store) => store.flags.shouldShowFlags);
+  const { shouldShowFlags, isDisabled: isShouldShowFlagsDisabled } = useShouldShowFlags();
   const displayMode = usePreferencesStore((store) => store.flags.displayMode);
   const { sortBy, isDisabled } = useFlagsSorting();
   const { t } = useTranslation();
@@ -29,7 +30,11 @@ export function SubPaneFlags({ subtitleClassName }: Props) {
     <>
       <Pane.Subtitle className={subtitleClassName}>{t('preferences.calendarFlags')}</Pane.Subtitle>
       <Pane.List>
-        <Checkbox isActive={shouldShowFlags} onChange={toggleShouldShowFlags}>
+        <Checkbox
+          isActive={shouldShowFlags}
+          onChange={() => toggleShouldShowFlags(!shouldShowFlags)}
+          isDisabled={isShouldShowFlagsDisabled}
+        >
           <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('preferences.shouldShowFlags')}</div>
         </Checkbox>
       </Pane.List>

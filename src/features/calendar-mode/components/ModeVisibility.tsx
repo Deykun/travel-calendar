@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
-import type { CalendarMode } from '@/features/preferences/stores/usePreferencesStore';
+import type { CalendarMode } from '@/features/filters/stores/useFilterStore';
 
 import { useModeVisibility } from '../hooks/useModeVisibility';
 

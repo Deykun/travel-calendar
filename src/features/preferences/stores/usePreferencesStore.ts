@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
-import { type StreakKind, refreshFiltered } from '@/features/filters/stores/useFilterStore';
+import type { CalendarMode, StreakKind } from '@/features/filters/stores/useFilterStore';
 
 export type CounterShowOption =
   | 'totalCountriesAbroad'
@@ -16,10 +16,7 @@ export type FlagsSortOption = 'lastVisited' | 'rarest';
 
 export type FlagsDisplayMode = 'single' | 'sharp' | 'blend';
 
-export type CalendarMode = 'travel' | 'sport';
-
 export type PreferencesStoreState = {
-  mode: CalendarMode;
   calendar: {
     counterShouldShow: CounterShowOption;
     counterShouldShowFilter: string;
@@ -52,7 +49,6 @@ export type PreferencesStoreState = {
 };
 
 const emptyStore: PreferencesStoreState = {
-  mode: 'travel',
   calendar: {
     counterShouldShow: 'totalCountriesAbroad',
     counterShouldShowFilter: 'all',
@@ -102,40 +98,30 @@ export const resetPreferencesStore = () => {
   });
 };
 
-export const setCalendarMode = (mode: CalendarMode) => {
+export const setPreferencesForCalendarMode = (mode: CalendarMode) => {
   usePreferencesStore.setState((state) => ({
-    mode,
     calendar: {
       ...state.calendar,
       counterShouldShow: mode === 'travel' ? 'totalCountriesAbroad' : 'totalDistanceInOneDay',
       counterShouldShowFilter: '',
     },
-    flags: {
-      ...state.flags,
-      shouldShowFlags: mode === 'travel',
-    },
-    numbers: {
-      shouldShowNumber: mode === 'sport' || state.numbers.shouldShowNumber,
-    },
   }));
-
-  refreshFiltered();
 };
 
-export const toggleShouldShowHomeInSidebar = () => {
+export const toggleShouldShowHomeInSidebar = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     sidebars: {
       ...state.sidebars,
-      shouldShowHome: !state.sidebars.shouldShowHome,
+      shouldShowHome: valueToSet ?? !state.sidebars.shouldShowHome,
     },
   }));
 };
 
-export const toggleShouldShowFlags = () => {
+export const toggleShouldShowFlags = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     flags: {
       ...state.flags,
-      shouldShowFlags: !state.flags.shouldShowFlags,
+      shouldShowFlags: valueToSet ?? !state.flags.shouldShowFlags,
     },
   }));
 };
@@ -158,74 +144,74 @@ export const sortFlagsBy = (sortBy: FlagsSortOption) => {
   }));
 };
 
-export const toggleShouldShowNumber = () => {
+export const toggleShouldShowNumber = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     numbers: {
       ...state.numbers,
-      shouldShowNumber: !state.numbers.shouldShowNumber,
+      shouldShowNumber: valueToSet ?? !state.numbers.shouldShowNumber,
     },
   }));
 };
 
-export const toggleShouldHighlightNewCountriesInCalendar = () => {
+export const toggleShouldHighlightNewCountriesInCalendar = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     calendar: {
       ...state.calendar,
-      shouldHighlightNewCountries: !state.calendar.shouldHighlightNewCountries,
+      shouldHighlightNewCountries: valueToSet ?? !state.calendar.shouldHighlightNewCountries,
     },
   }));
 };
 
-export const toggleShouldHighlightNewCountriesInStreaks = () => {
+export const toggleShouldHighlightNewCountriesInStreaks = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     streaks: {
       ...state.streaks,
-      shouldHighlightNewCountries: !state.streaks.shouldHighlightNewCountries,
+      shouldHighlightNewCountries: valueToSet ?? !state.streaks.shouldHighlightNewCountries,
     },
   }));
 };
 
-export const toggleShouldCounterUseScale = () => {
+export const toggleShouldCounterUseScale = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     calendar: {
       ...state.calendar,
-      shouldCounterUseScale: !state.calendar.shouldCounterUseScale,
+      shouldCounterUseScale: valueToSet ?? !state.calendar.shouldCounterUseScale,
     },
   }));
 };
 
-export const toggleShouldFilterToSingleYear = () => {
+export const toggleShouldFilterToSingleYear = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     date: {
       ...state.date,
-      shouldFilterToSingleYear: !state.date.shouldFilterToSingleYear,
+      shouldFilterToSingleYear: valueToSet ?? !state.date.shouldFilterToSingleYear,
     },
   }));
 };
 
-export const toggleShouldShowDifferencesCounters = () => {
+export const toggleShouldShowDifferencesCounters = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     differences: {
       ...state.differences,
-      shouldShowDifferencesCounters: !state.differences.shouldShowDifferencesCounters,
+      shouldShowDifferencesCounters: valueToSet ?? !state.differences.shouldShowDifferencesCounters,
     },
   }));
 };
 
-export const toggleShouldHighlightDays = () => {
+export const toggleShouldHighlightDays = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     differences: {
       ...state.differences,
-      shouldHighlightDays: !state.differences.shouldHighlightDays,
+      shouldHighlightDays: valueToSet ?? !state.differences.shouldHighlightDays,
     },
   }));
 };
 
-export const toggleShouldHighlightFlags = () => {
+export const toggleShouldHighlightFlags = (valueToSet?: boolean) => {
   usePreferencesStore.setState((state) => ({
     differences: {
       ...state.differences,
-      shouldHighlightFlags: !state.differences.shouldHighlightFlags,
+      shouldHighlightFlags: valueToSet ?? !state.differences.shouldHighlightFlags,
     },
   }));
 };

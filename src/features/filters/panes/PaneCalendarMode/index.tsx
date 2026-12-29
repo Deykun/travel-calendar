@@ -1,17 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
 import { Radiobox } from '@/components/radiobox/Radiobox';
-import usePreferencesStore, {
-  type CalendarMode,
-  setCalendarMode,
-} from '@/features/preferences/stores/usePreferencesStore';
+import useFiltersStore, { type CalendarMode, setCalendarMode } from '@/features/filters/stores/useFilterStore';
 import { Pane } from '@/features/sidebar/components/pane/Pane';
 import { cn } from '@/utils/tailwind';
 
 const modes: CalendarMode[] = ['travel', 'sport'];
 
 export function PaneCalendarMode() {
-  const activeMode = usePreferencesStore((store) => store.mode);
+  const activeMode = useFiltersStore((store) => store.mode);
 
   const { t } = useTranslation();
 
