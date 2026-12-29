@@ -82,7 +82,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
       };
     }
 
-    if (counterShouldShow === 'yearsAbroad') {
+    if (counterShouldShow === 'totalYearsAbroad') {
       return {
         total: yearsAbroad.length,
         shouldShowAllNumbers: false,
@@ -90,7 +90,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
       };
     }
 
-    if (counterShouldShow === 'numberOfUnlockedCountries') {
+    if (counterShouldShow === 'totalFirstVisitCountriesAbroad') {
       return {
         total: totalUnlockedCountries || (countriesCodes.length > 0 ? HAS_ZERO_BUT_PRESENT : 0),
         shouldShowAllNumbers: false,

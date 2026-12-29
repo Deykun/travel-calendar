@@ -41,7 +41,7 @@
   "summary.totalTrips": "Trips",
   "summary.yearOfUnlocking": "First year abroad",
   "summary.lastYearAbroad": "Last year abroad",
-  "summary.numberOfUnlockedCountries": "First day in a country",
+  "summary.totalFirstVisitCountriesAbroad": "First day in a country",
   "summary.totalDistance": "Total distance in km",
   "summary.totalDistance.activityTypes": "Total distance for",
   "summary.totalDistanceInOneDay": "Most km in 1 day",

@@ -23,7 +23,7 @@ export function SubPaneHighlightNewCountries({ subtitleClassName }: Props) {
 
   const { t } = useTranslation();
 
-  const isForced = counterShouldShow === 'numberOfUnlockedCountries';
+  const isForced = counterShouldShow === 'totalFirstVisitCountriesAbroad';
 
   return (
     <>

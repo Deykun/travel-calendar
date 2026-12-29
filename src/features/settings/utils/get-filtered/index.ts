@@ -3,6 +3,7 @@ import useFiltersStore, {
   GAP_BY_STREAK_KIND,
   getEmptyStreak,
 } from '@/features/filters/stores/useFilterStore';
+import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
 import type { DateYYYYMMDD } from '@/types';
 import { filterEmpty } from '@/utils/array';
 
@@ -18,7 +19,13 @@ import type { StackByDay, StackByMonth } from './types';
 export const getFiltered = (
   dataByDay: DataStoreState['dataByDay'],
 ): Pick<FiltersStoreState, 'filtered' | 'general'> => {
-  const { activeFilters } = useFiltersStore.getState();
+  const { activeFilters: activeFiltersRaw } = useFiltersStore.getState();
+  const { mode } = usePreferencesStore.getState();
+  const activeFilters = {
+    ...activeFiltersRaw,
+    // We don't care about home countries when we check sport
+    homeCountriesCodes: mode === 'sport' ? [] : activeFiltersRaw.homeCountriesCodes,
+  };
 
   const dataByDateSorted = Object.keys(dataByDay).sort() as DateYYYYMMDD[];
   const sortedFrom = dataByDateSorted.at(0);

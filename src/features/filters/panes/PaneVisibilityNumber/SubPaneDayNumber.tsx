@@ -20,7 +20,6 @@ type Props = {
 export function SubPaneDayNumber({ subtitleClassName }: Props) {
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
   const counterShouldShowFilter = useCounterShouldShowFilter();
-  const isStravaIntegration = useDataStore((store) => store.integration.type === 'activities');
   const totalKmByActivityType = useDataStore((store) => store.totalKmByActivityType);
   const hasDistance = (totalKmByActivityType?.all || 0) > 0;
   const activityTypes = Object.keys(totalKmByActivityType ?? {});
@@ -38,12 +37,15 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
       <Pane.List>
         <ModeVisibility mode="travel">
           <Radiobox
-            isActive={counterShouldShow === 'numberOfCountries'}
-            onChange={() => setCounterShouldShow('numberOfCountries')}
+            isActive={counterShouldShow === 'totalCountriesAbroad'}
+            onChange={() => setCounterShouldShow('totalCountriesAbroad')}
           >
             <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalCountries')}</div>
           </Radiobox>
-          <Radiobox isActive={counterShouldShow === 'yearsAbroad'} onChange={() => setCounterShouldShow('yearsAbroad')}>
+          <Radiobox
+            isActive={counterShouldShow === 'totalYearsAbroad'}
+            onChange={() => setCounterShouldShow('totalYearsAbroad')}
+          >
             <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalYearsAbroad')}</div>
           </Radiobox>
           <Radiobox
@@ -59,13 +61,12 @@ export function SubPaneDayNumber({ subtitleClassName }: Props) {
             <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.lastYearAbroad')}</div>
           </Radiobox>
           <Radiobox
-            isActive={counterShouldShow === 'numberOfUnlockedCountries'}
-            onChange={() => setCounterShouldShow('numberOfUnlockedCountries')}
+            isActive={counterShouldShow === 'totalFirstVisitCountriesAbroad'}
+            onChange={() => setCounterShouldShow('totalFirstVisitCountriesAbroad')}
           >
-            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.numberOfUnlockedCountries')}</div>
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('summary.totalFirstVisitCountriesAbroad')}</div>
           </Radiobox>
         </ModeVisibility>
-
         <ModeVisibility mode="sport">
           <Radiobox
             isActive={counterShouldShow === 'totalDistance'}

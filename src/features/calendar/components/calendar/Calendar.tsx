@@ -16,9 +16,9 @@ type Props = {
 };
 
 const titleByCountryShouldShow: Record<CounterShowOption, string> = {
-  numberOfCountries: 'summary.totalCountries',
+  totalCountriesAbroad: 'summary.totalCountries',
   yearsAbroad: 'summary.totalYearsAbroad',
-  numberOfUnlockedCountries: 'summary.numberOfUnlockedCountries',
+  totalFirstVisitCountriesAbroad: 'summary.totalFirstVisitCountriesAbroad',
   yearOfUnlocking: 'summary.yearOfUnlocking',
   lastYearAbroad: 'summary.lastYearAbroad',
   totalDistance: 'summary.totalDistance',
@@ -40,7 +40,7 @@ export const Calendar = ({ className }: Props) => {
       return { title: 'summary.abroad' };
     }
 
-    if (counterShouldShow === 'yearsAbroad' && fromYear === toYear) {
+    if (counterShouldShow === 'totalYearsAbroad' && fromYear === toYear) {
       return { title: 'summary.abroad' };
     }
 

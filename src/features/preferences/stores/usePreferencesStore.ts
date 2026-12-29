@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
-import type { StreakKind } from '@/features/filters/stores/useFilterStore';
+import { type StreakKind, refreshFiltered } from '@/features/filters/stores/useFilterStore';
 
 export type CounterShowOption =
-  | 'numberOfCountries'
-  | 'yearsAbroad'
+  | 'totalCountriesAbroad'
+  | 'totalYearsAbroad'
   | 'yearOfUnlocking'
   | 'lastYearAbroad'
-  | 'numberOfUnlockedCountries'
+  | 'totalFirstVisitCountriesAbroad'
   | 'totalDistance'
   | 'totalDistanceInOneDay';
 
@@ -54,7 +54,7 @@ export type PreferencesStoreState = {
 const emptyStore: PreferencesStoreState = {
   mode: 'travel',
   calendar: {
-    counterShouldShow: 'numberOfCountries',
+    counterShouldShow: 'totalCountriesAbroad',
     counterShouldShowFilter: 'all',
     shouldCounterUseScale: false,
     shouldHighlightNewCountries: true,
@@ -103,7 +103,23 @@ export const resetPreferencesStore = () => {
 };
 
 export const setCalendarMode = (mode: CalendarMode) => {
-  usePreferencesStore.setState({ mode });
+  usePreferencesStore.setState((state) => ({
+    mode,
+    calendar: {
+      ...state.calendar,
+      counterShouldShow: mode === 'travel' ? 'totalCountriesAbroad' : 'totalDistanceInOneDay',
+      counterShouldShowFilter: '',
+    },
+    flags: {
+      ...state.flags,
+      shouldShowFlags: mode === 'travel',
+    },
+    numbers: {
+      shouldShowNumber: mode === 'sport' || state.numbers.shouldShowNumber,
+    },
+  }));
+
+  refreshFiltered();
 };
 
 export const toggleShouldShowHomeInSidebar = () => {

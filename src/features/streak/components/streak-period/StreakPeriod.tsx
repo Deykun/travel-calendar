@@ -50,7 +50,7 @@ export function StreakPeriod({
     openSidebar({ type: 'country', countryCode });
   }, [countryCode, isSidebarOpen]);
 
-  const shouldShowWasUnlocked = counterShouldShow === 'numberOfUnlockedCountries' || shouldHighlightNewCountries;
+  const shouldShowWasUnlocked = counterShouldShow === 'totalFirstVisitCountriesAbroad' || shouldHighlightNewCountries;
 
   const wasUnlocked =
     shouldShowWasUnlocked && unlockingDate && from && to && isDateBetween({ from, to, date: unlockingDate });

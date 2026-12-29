@@ -40,7 +40,7 @@ export const FlagStack = ({
 
     const flagsUnique = getUniqueFlags(flagsSorted);
 
-    if (counterShouldShow === 'numberOfUnlockedCountries') {
+    if (counterShouldShow === 'totalFirstVisitCountriesAbroad') {
       const lastUnlockedCountries = flagsUnique.filter((flag) => flag.wasUnlocked);
       return {
         sortedFlags: lastUnlockedCountries.length > 0 ? lastUnlockedCountries : flagsUnique,

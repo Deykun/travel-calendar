@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { Checkbox } from '@/components/checkbox/Checkbox';
+import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
+import { useModeVisibility } from '@/features/calendar-mode/hooks/useModeVisibility';
 import usePreferencesStore, { toggleShouldShowNumber } from '@/features/preferences/stores/usePreferencesStore';
 import { Pane } from '@/features/sidebar/components/pane/Pane';
 import { cn } from '@/utils/tailwind';
@@ -10,19 +12,22 @@ import { SubPaneOther } from './SubPaneOther';
 
 export function PaneVisibilityNumber() {
   const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
+  const isTravelActive = useModeVisibility('travel');
 
   const { t } = useTranslation();
 
   return (
     <Pane>
       <Pane.Title>{t('preferences.dayNumber')}</Pane.Title>
-      <Pane.Subtitle>{t('preferences.calendarDayNumber')}</Pane.Subtitle>
-      <Pane.List>
-        <Checkbox isActive={shouldShowNumber} onChange={toggleShouldShowNumber}>
-          <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('preferences.shouldShowNumber')}</div>
-        </Checkbox>
-      </Pane.List>
-      <SubPaneDayNumber subtitleClassName="mt-3" />
+      <ModeVisibility mode="travel">
+        <Pane.Subtitle>{t('preferences.calendarDayNumber')}</Pane.Subtitle>
+        <Pane.List>
+          <Checkbox isActive={shouldShowNumber} onChange={toggleShouldShowNumber}>
+            <div className={cn('flex flex-col gap-1', 'text-wrap')}>{t('preferences.shouldShowNumber')}</div>
+          </Checkbox>
+        </Pane.List>
+      </ModeVisibility>
+      <SubPaneDayNumber subtitleClassName={cn({ 'mt-3': isTravelActive })} />
       <SubPaneOther subtitleClassName="mt-3" />
     </Pane>
   );

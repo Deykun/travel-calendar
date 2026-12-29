@@ -47,7 +47,7 @@
   "summary.abroad": "Za granicą",
   "summary.yearOfUnlocking": "Pierwszy rok za granicą",
   "summary.lastYearAbroad": "Ostatni rok za granicą",
-  "summary.numberOfUnlockedCountries": "Pierwszy dzień w kraju",
+  "summary.totalFirstVisitCountriesAbroad": "Pierwszy dzień w kraju",
   "summary.totalDistance": "Przebyty dystans w km",
   "summary.totalDistance.activityTypes": "Dystans z aktywności",
   "summary.totalDistanceInOneDay": "Rekord km w 1 dniu",
