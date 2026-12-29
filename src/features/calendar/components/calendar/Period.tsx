@@ -9,6 +9,7 @@ type SharedProps = {
   countryCode: string;
   onClick?: () => void;
   isActive?: boolean;
+  distance?: number;
   wasUnlocked?: boolean;
   isDifference?: boolean;
   hasAbroadTravel?: boolean;
@@ -33,6 +34,7 @@ export const Period = ({
   isActive = false,
   children,
   shouldShowHomeMarker,
+  distance,
   wasUnlocked = false,
   isDifference = false,
   hasAbroadTravel = false,
@@ -62,6 +64,7 @@ export const Period = ({
       <ImageFlag
         countryCode={countryCode}
         shouldShowHomeMarker={shouldShowHomeMarker}
+        distance={distance}
         wasUnlocked={wasUnlocked}
         hasAbroadTravel={hasAbroadTravel}
       />

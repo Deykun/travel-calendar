@@ -5,11 +5,15 @@ import type { PanelFrom } from '@/components/flag-hover/FlagHoverPanel';
 import { FlagStack } from '@/components/flag-stack/FlagStack';
 import IconPlus from '@/components/icons/IconPlus';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
+import { ModeVisibility } from '@/features/calendar-mode/components/ModeVisibility';
 import { useCounterShouldShowFilter } from '@/features/filters/hooks/useCounterShouldShowFilter';
-import { useFlagsSimple } from '@/features/filters/hooks/useFlagsSimple';
+import { useFlagsWithDistance } from '@/features/filters/hooks/useFlagsWithDistance';
 import { useIsDifferenceDay } from '@/features/filters/hooks/useIsDifferenceDay';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
 import useFiltersStore from '@/features/filters/stores/useFilterStore';
+import { getYearsAbroad } from '@/features/filters/utils/get-years-abroad';
+import { useShouldShowFlags } from '@/features/preferences/hooks/useShouldShowFlags';
+import { useShouldShowNumber } from '@/features/preferences/hooks/useShouldShowNumber';
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
 import { closeSidebar, openSidebar, useSidebarStore } from '@/features/sidebar/stores/useSidebarStore';
 import type { DateMMDD } from '@/types';
@@ -30,43 +34,57 @@ const HAS_ZERO_BUT_PRESENT = 0.001;
 export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
   const { fromYear, toYear } = useTimeRange({ shouldUseDataFrom: true });
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
-  const shouldShowFlags = usePreferencesStore((store) => store.flags.shouldShowFlags);
-  const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
+  const { shouldShowFlags } = useShouldShowFlags();
+  const { shouldShowNumber } = useShouldShowNumber();
   const isSidebarOpen = useSidebarStore(
     (state) => state?.sidebar?.type === 'day' && state.sidebar.dayKey === dayKey && state.isCollapsed === false,
   );
-  const countriesCodes = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.countriesCodes || EMPTY_ARRAY);
-  const yearsAbroad = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.yearsAbroad || EMPTY_ARRAY);
-  const indexInSortingByUnlocking = useFiltersStore(
-    (store) => store.filtered.summaryByDay[dayKey]?.indexInSortingByUnlocking || 0,
-  );
-  const totalUnlockedCountries = useFiltersStore(
-    (store) => store.filtered.summaryByDay[dayKey]?.totalUnlockedCountries || 0,
-  );
-  const countriesUnlockedThisDay = useFiltersStore(
-    (store) => store.filtered.summaryByDay[dayKey]?.countriesUnlockedThisDay || EMPTY_ARRAY,
-  );
+  const byYear = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.byYear);
   const counterShouldShowFilter = useCounterShouldShowFilter();
-  const distance = useFiltersStore((store) => {
-    const summaryDay = store.filtered.summaryByDay[dayKey];
-    const distanceByActivityType =
-      counterShouldShow === 'totalDistanceInOneDay'
-        ? summaryDay?.maxDistanceInOneDayByActivityType
-        : summaryDay?.totalDistanceByActivityType;
-
-    return distanceByActivityType?.[counterShouldShowFilter] || 0;
-  });
   const yearOfUnlocking = useFiltersStore((store) => store.general.yearOfUnlockingByDateMMDD[dayKey]);
 
-  const countriesCodesByYear = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.countriesCodesByYear);
+  const { totalCountries, totalYearsAbroad, distance } = useMemo(() => {
+    const yearsAbroad = getYearsAbroad(byYear);
+    let distance = byYear?.meta.byActivity[counterShouldShowFilter] || 0;
 
-  const { flags, isNewCountryActive } = useFlagsSimple(countriesCodesByYear, {
-    countriesUnlockedThisDay,
+    if (counterShouldShow === 'totalDistanceInOneDay') {
+      distance = Math.max(
+        0,
+        ...yearsAbroad.map((year) => byYear?.[year]?.meta.byActivity[counterShouldShowFilter] || 0),
+      );
+    }
+
+    if (counterShouldShow === 'totalDistanceInOneDayInOneCountry') {
+      distance = Math.max(
+        0,
+        ...yearsAbroad.flatMap((year) =>
+          Object.values(byYear?.[year]?.byCountry ?? {}).map(
+            ({ byActivity }) => byActivity[counterShouldShowFilter] || 0,
+          ),
+        ),
+      );
+    }
+
+    return {
+      totalCountries: Object.keys(byYear?.meta.byCountry ?? {}).length,
+      totalYearsAbroad: yearsAbroad.length,
+      distance,
+    };
+  }, [byYear, counterShouldShow, counterShouldShowFilter]);
+  const indexInSortingByUnlocking = byYear?.meta.indexInSortingByUnlocking || 0;
+  const countriesUnlockedThisDay = byYear?.meta.countriesUnlockedThisDay || EMPTY_ARRAY;
+
+  const { flags, isNewCountryActive } = useFlagsWithDistance(byYear, {
+    distanceMode:
+      counterShouldShow === 'totalDistanceInOneDay' || counterShouldShow === 'totalDistanceInOneDayInOneCountry'
+        ? 'totalDay'
+        : 'total',
   });
 
   const isDifferenceDay = useIsDifferenceDay(dayKey);
 
-  const hasVisibleFlags = shouldShowFlags && flags.length > 0;
+  const hasNoDistanceInOneCountry = counterShouldShow === 'totalDistanceInOneDayInOneCountry' && distance === 0;
+  const hasVisibleFlags = shouldShowFlags && flags.length > 0 && !hasNoDistanceInOneCountry;
 
   const { total, shouldShowAllNumbers, visualTotal } = useMemo((): {
     total: number;
@@ -76,23 +94,23 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
     if (!shouldShowNumber) {
       // Without the number the icon only marks whether the day has any country
       return {
-        total: countriesCodes.length > 0 ? 1 : 0,
+        total: totalCountries > 0 ? 1 : 0,
         shouldShowAllNumbers: false,
         visualTotal: undefined,
       };
     }
 
-    if (counterShouldShow === 'yearsAbroad') {
+    if (counterShouldShow === 'totalYearsAbroad') {
       return {
-        total: yearsAbroad.length,
+        total: totalYearsAbroad,
         shouldShowAllNumbers: false,
         visualTotal: undefined,
       };
     }
 
-    if (counterShouldShow === 'numberOfUnlockedCountries') {
+    if (counterShouldShow === 'totalFirstVisitCountriesAbroad') {
       return {
-        total: totalUnlockedCountries || (countriesCodes.length > 0 ? HAS_ZERO_BUT_PRESENT : 0),
+        total: countriesUnlockedThisDay.length || (totalCountries > 0 ? HAS_ZERO_BUT_PRESENT : 0),
         shouldShowAllNumbers: false,
         visualTotal: total === HAS_ZERO_BUT_PRESENT ? ' ' : undefined,
       };
@@ -100,7 +118,7 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
 
     if (counterShouldShow === 'yearOfUnlocking') {
       // yearOfUnlocking is always available and not filter so we hide it for date by detecting if there is data
-      if (yearsAbroad.length === 0) {
+      if (totalYearsAbroad === 0) {
         return {
           total: 0,
           shouldShowAllNumbers: false,
@@ -146,7 +164,11 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
       };
     }
 
-    if (counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay') {
+    if (
+      counterShouldShow === 'totalDistance' ||
+      counterShouldShow === 'totalDistanceInOneDay' ||
+      counterShouldShow === 'totalDistanceInOneDayInOneCountry'
+    ) {
       if (distance > 0) {
         return {
           total: getDayValueFromKm(distance),
@@ -163,22 +185,22 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
     }
 
     return {
-      total: countriesCodes.length,
+      total: totalCountries,
       shouldShowAllNumbers: false,
       visualTotal: undefined,
     };
   }, [
     counterShouldShow,
-    countriesCodes.length,
+    countriesUnlockedThisDay.length,
     distance,
     flags,
     fromYear,
     indexInSortingByUnlocking,
     shouldShowNumber,
     toYear,
-    totalUnlockedCountries,
+    totalCountries,
+    totalYearsAbroad,
     yearOfUnlocking,
-    yearsAbroad.length,
   ]);
 
   // Next to a flag the lone checkmark (total 1) adds nothing
@@ -239,20 +261,22 @@ export const Day = memo(({ className = '', dayNumber, dayKey }: Props) => {
               shouldShowAllNumbers={shouldShowAllNumbers}
             />
           )}
-          {isNewCountryActive && (
-            <IconTravelWrapper
-              className={cn(
-                'absolute z-1',
-                hasVisibleFlags ? '-bottom-1 -right-1.5 size-3 p-0.5' : '-bottom-2 -right-2 size-3.75',
-                'bg-[#178001] text-white',
-                'starting:scale-0 scale-100',
-                'starting:opacity-0 opacity-100',
-                'duration-150 ease-in-out',
-              )}
-            >
-              <IconPlus />
-            </IconTravelWrapper>
-          )}
+          <ModeVisibility mode="travel">
+            {isNewCountryActive && (
+              <IconTravelWrapper
+                className={cn(
+                  'absolute z-1',
+                  hasVisibleFlags ? '-bottom-1 -right-1.5 size-3 p-0.5' : '-bottom-2 -right-2 size-3.75',
+                  'bg-[#178001] text-white',
+                  'starting:scale-0 scale-100',
+                  'starting:opacity-0 opacity-100',
+                  'duration-150 ease-in-out',
+                )}
+              >
+                <IconPlus />
+              </IconTravelWrapper>
+            )}
+          </ModeVisibility>
         </span>
         <p className={cn('text-sm tracking-wider duration-500')}>{dayNumber}</p>
       </FlagHover>

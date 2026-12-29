@@ -1,37 +1,33 @@
 import { getDaysInMonth } from '@/features/calendar/utils/get-days';
 import type { FiltersStoreState, SummaryDay } from '@/features/filters/stores/useFilterStore';
-import type { DistanceByActivity } from '@/types';
+import { getYearsAbroad } from '@/features/filters/utils/get-years-abroad';
 import { mergeUnique, mergeUniqueAndSort } from '@/utils/array';
 import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
 
 import { getMonthWithoutDay } from '../../../../utils/date';
-import type { StackByDay, StackByMonth } from './types';
+import type { StackByMonth } from './types';
 
 type FilterStackByMonthParams = {
   activeFilters: FiltersStoreState['activeFilters'];
-  totalDistanceByActivityTypeByYearByMonth: StackByDay['totalDistanceByActivityTypeByYearByMonth'];
 };
 
 export const filterStackByMonth = (
   stack: StackByMonth,
   summaryDay: SummaryDay,
-  { activeFilters, totalDistanceByActivityTypeByYearByMonth }: FilterStackByMonthParams,
+  { activeFilters }: FilterStackByMonthParams,
 ): StackByMonth => {
   const { homeCountriesCodes } = activeFilters;
+  const { byYear } = summaryDay;
+  const yearsAbroad = getYearsAbroad(byYear);
+  const countriesCodes = Object.keys(byYear.meta.byCountry);
 
   stack.summary.totalDays += summaryDay.totalDays;
-  stack.summary.totalDaysAbroad += summaryDay.totalDaysAbroad;
-  addDistanceByActivity(stack.summary.totalDistanceByActivityType, summaryDay.totalDistanceByActivityType);
+  stack.summary.totalDaysAbroad += yearsAbroad.length;
+  addDistanceByActivity(stack.summary.totalDistanceByActivityType, byYear.meta.byActivity);
 
   const monthNumber = getMonthWithoutDay(summaryDay.dayKey);
 
   if (!stack.summaryByMonth[monthNumber]) {
-    const maxDistanceInOneYearByActivityType: DistanceByActivity = { all: 0 };
-
-    Object.values(totalDistanceByActivityTypeByYearByMonth[monthNumber] ?? {}).forEach((distanceByActivity) => {
-      setMaxDistanceByActivity(maxDistanceInOneYearByActivityType, distanceByActivity);
-    });
-
     stack.summaryByMonth[monthNumber] = {
       monthNumber,
       countriesCodes: [],
@@ -39,58 +35,73 @@ export const filterStackByMonth = (
       activeDays: [],
       total: getDaysInMonth(monthNumber),
       totalDistanceByActivityType: { all: 0 },
-      maxDistanceInOneYearByActivityType,
+      totalDistanceByActivityTypeByYearByCountry: { all: {} },
+      maxDistanceInOneYearByActivityType: { all: 0 },
       maxDistanceInOneDayByActivityType: { all: 0 },
     };
   }
 
-  addDistanceByActivity(
-    stack.summaryByMonth[monthNumber].totalDistanceByActivityType,
-    summaryDay.totalDistanceByActivityType,
-  );
-  setMaxDistanceByActivity(
-    stack.summaryByMonth[monthNumber].maxDistanceInOneDayByActivityType,
-    summaryDay.maxDistanceInOneDayByActivityType,
-  );
+  addDistanceByActivity(stack.summaryByMonth[monthNumber].totalDistanceByActivityType, byYear.meta.byActivity);
 
-  if (
-    summaryDay.countriesCodes.filter((country) => homeCountriesCodes.includes(country) === false).length >
-    stack.summary.maxCountriesInDay
-  ) {
-    stack.summary.maxCountriesInDay = summaryDay.countriesCodes.filter(
-      (country) => homeCountriesCodes.includes(country) === false,
-    ).length;
+  const {
+    totalDistanceByActivityTypeByYearByCountry,
+    maxDistanceInOneYearByActivityType,
+    maxDistanceInOneDayByActivityType,
+    countriesCodesByYear,
+  } = stack.summaryByMonth[monthNumber];
+
+  yearsAbroad.forEach((year) => {
+    const summaryYear = byYear[year];
+
+    if (!summaryYear) {
+      return;
+    }
+
+    addDistanceByActivity(
+      (totalDistanceByActivityTypeByYearByCountry.all[year] ??= { all: 0 }),
+      summaryYear.meta.byActivity,
+    );
+    setMaxDistanceByActivity(maxDistanceInOneDayByActivityType, summaryYear.meta.byActivity);
+    setMaxDistanceByActivity(stack.summary.maxDistanceInOneDayByActivityType, summaryYear.meta.byActivity);
+
+    Object.values(summaryYear.byCountry).forEach(({ countryCode, byActivity }) => {
+      const totalDistanceByActivityTypeByYear = (totalDistanceByActivityTypeByYearByCountry[countryCode] ??= {});
+
+      addDistanceByActivity((totalDistanceByActivityTypeByYear[year] ??= { all: 0 }), byActivity);
+      setMaxDistanceByActivity(stack.summary.maxDistanceInOneCountryInOneDayByActivityType, byActivity);
+    });
+
+    const yearCountriesCodes = Object.keys(summaryYear.byCountry);
+
+    countriesCodesByYear[year] = mergeUniqueAndSort(countriesCodesByYear[year], yearCountriesCodes);
+    stack.summary.countriesCodesByYear[year] = mergeUnique(
+      stack.summary.countriesCodesByYear[year],
+      yearCountriesCodes,
+    );
+  });
+
+  // Year totals only grow, so their running max ends as the max of the full month
+  Object.values(totalDistanceByActivityTypeByYearByCountry.all).forEach((distanceByActivity) => {
+    setMaxDistanceByActivity(maxDistanceInOneYearByActivityType, distanceByActivity);
+  });
+
+  const activeCountriesCodes = countriesCodes.filter((country) => homeCountriesCodes.includes(country) === false);
+
+  if (activeCountriesCodes.length > stack.summary.maxCountriesInDay) {
+    stack.summary.maxCountriesInDay = activeCountriesCodes.length;
   }
 
-  if (summaryDay.yearsAbroad.length > stack.summary.maxYearsAbroadInDay) {
-    stack.summary.maxYearsAbroadInDay = summaryDay.yearsAbroad.length;
+  if (yearsAbroad.length > stack.summary.maxYearsAbroadInDay) {
+    stack.summary.maxYearsAbroadInDay = yearsAbroad.length;
   }
 
-  setMaxDistanceByActivity(stack.summary.maxTotalDistanceInDayByActivityType, summaryDay.totalDistanceByActivityType);
-  setMaxDistanceByActivity(
-    stack.summary.maxDistanceInOneDayByActivityType,
-    summaryDay.maxDistanceInOneDayByActivityType,
-  );
+  setMaxDistanceByActivity(stack.summary.maxTotalDistanceInDayByActivityType, byYear.meta.byActivity);
 
   stack.summaryByMonth[monthNumber].countriesCodes = mergeUnique(
     stack.summaryByMonth[monthNumber].countriesCodes,
-    summaryDay.countriesCodes,
+    countriesCodes,
   );
 
-  Object.entries(summaryDay.countriesCodesByYear).forEach(([rawYear, countryCodes]) => {
-    const year = Number(rawYear);
-
-    if (stack.summaryByMonth[monthNumber]) {
-      stack.summaryByMonth[monthNumber].countriesCodesByYear[year] = mergeUniqueAndSort(
-        stack.summaryByMonth[monthNumber].countriesCodesByYear[year],
-        countryCodes,
-      );
-    }
-  });
-
-  const activeCountriesCodes = summaryDay.countriesCodes.filter(
-    (country) => homeCountriesCodes.includes(country) === false,
-  );
   const isAbroad = activeCountriesCodes.length > 0;
 
   if (isAbroad) {
@@ -99,19 +110,14 @@ export const filterStackByMonth = (
     ]);
     stack.summary.activeDays = mergeUniqueAndSort(stack.summary.activeDays, [summaryDay.dayKey]);
     stack.summary.countriesCodes = mergeUnique(stack.summary.countriesCodes, activeCountriesCodes);
-    stack.summary.countriesUnlocked = mergeUnique(stack.summary.countriesUnlocked, summaryDay.countriesUnlockedThisDay);
+    stack.summary.countriesUnlocked = mergeUnique(
+      stack.summary.countriesUnlocked,
+      byYear.meta.countriesUnlockedThisDay,
+    );
 
-    if (summaryDay.countriesUnlockedThisDay.length > stack.summary.maxCountriesUnlockedInDay) {
-      stack.summary.maxCountriesUnlockedInDay = summaryDay.countriesUnlockedThisDay.length;
+    if (byYear.meta.countriesUnlockedThisDay.length > stack.summary.maxCountriesUnlockedInDay) {
+      stack.summary.maxCountriesUnlockedInDay = byYear.meta.countriesUnlockedThisDay.length;
     }
-
-    Object.entries(summaryDay.countriesCodesByYear).forEach(([year, countriesCodes]) => {
-      if (!stack.summary.countriesCodesByYear[year]) {
-        stack.summary.countriesCodesByYear[year] = [];
-      }
-
-      stack.summary.countriesCodesByYear[year] = mergeUnique(stack.summary.countriesCodesByYear[year], countriesCodes);
-    });
   }
 
   return stack;

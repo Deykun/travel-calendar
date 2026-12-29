@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import { TextCounter } from '@/components/text-counter/TextCounter';
@@ -17,7 +18,7 @@ type Props = {
 export const MiniCalendar = ({ className, activeDays = [], children, daysInYear = 366 }: PropsWithChildren<Props>) => {
   const { t } = useTranslation();
 
-  return (
+  return createPortal(
     <div
       className={cn(
         'px-12',
@@ -54,6 +55,7 @@ export const MiniCalendar = ({ className, activeDays = [], children, daysInYear 
           </div>
         ))}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

@@ -14,7 +14,6 @@ const getStack = (streak: Partial<StreakSummary> = {}): StackByDay => ({
   indexInSortingByUnlocking: 0,
   dateOfUnlockingByCountry: {},
   yearOfUnlockingByDateMMDD: {},
-  totalDistanceByActivityTypeByYearByMonth: {},
 });
 
 const getStreak = (streak: Partial<StreakSummary> = {}): StreakSummary => ({

@@ -32,7 +32,7 @@ export function useFlagsSimple(
     const abroadFlags = Object.values(periodsByIds);
 
     const isNewCountry =
-      (shouldHighlightNewCountries || counterShouldShow === 'numberOfUnlockedCountries') &&
+      (shouldHighlightNewCountries || counterShouldShow === 'totalFirstVisitCountriesAbroad') &&
       countriesUnlockedThisDay.length > 0;
 
     return {

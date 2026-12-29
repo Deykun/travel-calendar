@@ -11,7 +11,7 @@ export const useMaxTotal = () => {
   const counterShouldShowFilter = useCounterShouldShowFilter();
 
   const maxTotal = useFiltersStore((store) => {
-    if (counterShouldShow === 'numberOfCountries') {
+    if (counterShouldShow === 'totalCountriesAbroad') {
       return store.filtered.summary.maxCountriesInDay;
     }
 
@@ -23,11 +23,11 @@ export const useMaxTotal = () => {
       return 0;
     }
 
-    if (counterShouldShow === 'yearsAbroad') {
+    if (counterShouldShow === 'totalYearsAbroad') {
       return store.filtered.summary.maxYearsAbroadInDay;
     }
 
-    if (counterShouldShow === 'numberOfUnlockedCountries') {
+    if (counterShouldShow === 'totalFirstVisitCountriesAbroad') {
       return store.filtered.summary.maxCountriesUnlockedInDay;
     }
 
@@ -40,6 +40,12 @@ export const useMaxTotal = () => {
     if (counterShouldShow === 'totalDistanceInOneDay') {
       return getDayValueFromKm(
         store.filtered.summary.maxDistanceInOneDayByActivityType?.[counterShouldShowFilter] || 0,
+      );
+    }
+
+    if (counterShouldShow === 'totalDistanceInOneDayInOneCountry') {
+      return getDayValueFromKm(
+        store.filtered.summary.maxDistanceInOneCountryInOneDayByActivityType?.[counterShouldShowFilter] || 0,
       );
     }
 

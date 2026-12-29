@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 
+import { useShouldShowFlags } from '@/features/preferences/hooks/useShouldShowFlags';
 import usePreferencesStore, { type FlagsSortOption } from '@/features/preferences/stores/usePreferencesStore';
 
 export const useFlagsSorting = () => {
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
 
-  const shouldShowFlags = usePreferencesStore((store) => store.flags.shouldShowFlags);
+  const { shouldShowFlags } = useShouldShowFlags();
   const sortBy = usePreferencesStore((store) => store.flags.sortBy);
 
   const { activeSortBy, isDisabled } = useMemo(() => {

@@ -56,7 +56,7 @@ export const FlagHoverPanel = ({ flags = [], title, from }: PropsWithChildren<Pr
           'w-48 flex-wrap': flags.length > 3,
         })}
       >
-        {flags.map(({ countryCode, from, to, wasUnlocked, isDifference, hasAbroadTravel }) => {
+        {flags.map(({ countryCode, from, to, distance, wasUnlocked, isDifference, hasAbroadTravel }) => {
           return (
             <Period
               className="w-14 h-20"
@@ -64,6 +64,7 @@ export const FlagHoverPanel = ({ flags = [], title, from }: PropsWithChildren<Pr
               from={from}
               to={to}
               countryCode={countryCode}
+              distance={distance}
               wasUnlocked={wasUnlocked}
               isDifference={isDifference}
               hasAbroadTravel={hasAbroadTravel}

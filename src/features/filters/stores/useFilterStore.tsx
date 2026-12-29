@@ -2,25 +2,49 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 import type { MonthNumber } from '@/features/calendar/types';
+import { setPreferencesForCalendarMode } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { getFiltered } from '@/features/settings/utils/get-filtered';
-import type { DateMMDD, DateYYYYMMDD, DistanceByActivity } from '@/types';
+import type {
+  DateMMDD,
+  DateYYYYMMDD,
+  DistanceByActivity,
+  DistanceByActivityByCountry,
+  DistanceByActivityByYearByCountry,
+} from '@/types';
+
+type SummaryDayByCountry = {
+  [countryCode: string]: {
+    countryCode: string;
+    byActivity: DistanceByActivity;
+  };
+};
+
+export type SummaryDayYear = {
+  meta: {
+    // Total for year
+    byActivity: DistanceByActivity;
+  };
+  // Total for year for country
+  byCountry: SummaryDayByCountry;
+};
 
 export type SummaryDay = {
   dayKey: DateMMDD;
-  countriesCodes: string[];
-  countriesUnlockedThisDay: string[];
-  countriesCodesByYear: {
-    [year: number | string]: string[];
-  };
-  yearsAbroad: string[];
   sourceDates: DateYYYYMMDD[];
-  indexInSortingByUnlocking: number | undefined;
   totalDays: number;
-  totalDaysAbroad: number;
-  totalUnlockedCountries: number;
-  totalDistanceByActivityType: DistanceByActivity;
-  maxDistanceInOneDayByActivityType: DistanceByActivity;
+  // Only years abroad have an entry
+  byYear: {
+    meta: {
+      // Total from all years all countries
+      byActivity: DistanceByActivity;
+      // Total from all years
+      byCountry: SummaryDayByCountry;
+      countriesUnlockedThisDay: string[];
+      indexInSortingByUnlocking: number | undefined;
+    };
+    [year: `${number}`]: SummaryDayYear;
+  };
 };
 
 type SummaryMonth = {
@@ -32,6 +56,7 @@ type SummaryMonth = {
   activeDays: DateMMDD[];
   total: number;
   totalDistanceByActivityType: DistanceByActivity;
+  totalDistanceByActivityTypeByYearByCountry: DistanceByActivityByYearByCountry;
   // Best YYYY-MM, e.g. 2024-05: 320
   maxDistanceInOneYearByActivityType: DistanceByActivity;
   // Best YYYY-MM-DD of the month, e.g. 2024-05-01: 50
@@ -43,6 +68,7 @@ export type SummaryYear = {
     [countryCode: string]: DateYYYYMMDD;
   };
   daysUnlocked: DateMMDD[];
+  totalDistanceByActivityTypeByCountry: DistanceByActivityByCountry;
 };
 
 export type StreakType = 'maxDays' | 'maxCountries';
@@ -71,7 +97,10 @@ export type StreaksByType = {
   [type in StreakType]: StreakSummary[];
 };
 
+export type CalendarMode = 'travel' | 'sport';
+
 export type FiltersStoreState = {
+  mode: CalendarMode;
   activeFilters: {
     homeCountriesCodes: string[];
     shouldIncludeFuture: boolean;
@@ -90,6 +119,8 @@ export type FiltersStoreState = {
       maxTotalDistanceInDayByActivityType: DistanceByActivity;
       // Best YYYY-MM-DD, e.g. 2024-05-01: 50
       maxDistanceInOneDayByActivityType: DistanceByActivity;
+      // Best YYYY-MM-DD of a single country, e.g. 2024-05-01 pl: 40
+      maxDistanceInOneCountryInOneDayByActivityType: DistanceByActivity;
       activeDays: DateMMDD[];
       countriesCodes: string[];
       countriesCodesByYear: {
@@ -134,6 +165,7 @@ export const getEmptyStreaksByType = (): StreaksByType => ({
 });
 
 const emptyStore: FiltersStoreState = {
+  mode: 'travel',
   activeFilters: {
     homeCountriesCodes: [],
     shouldIncludeFuture: false,
@@ -150,6 +182,7 @@ const emptyStore: FiltersStoreState = {
       totalDistanceByActivityType: { all: 0 },
       maxTotalDistanceInDayByActivityType: { all: 0 },
       maxDistanceInOneDayByActivityType: { all: 0 },
+      maxDistanceInOneCountryInOneDayByActivityType: { all: 0 },
       activeDays: [],
       countriesUnlocked: [],
       countriesCodes: [],
@@ -200,6 +233,17 @@ export const refreshFiltered = () => {
       ...general,
     },
   });
+};
+
+export const setCalendarMode = (mode: CalendarMode) => {
+  if (useFiltersStore.getState().mode === mode) {
+    return;
+  }
+
+  useFiltersStore.setState({ mode });
+  setPreferencesForCalendarMode(mode);
+
+  refreshFiltered();
 };
 
 export const setHomeCountriesCodes = (countriesCodes: string[]) => {

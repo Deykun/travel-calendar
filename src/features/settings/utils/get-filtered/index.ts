@@ -18,21 +18,19 @@ import type { StackByDay, StackByMonth } from './types';
 export const getFiltered = (
   dataByDay: DataStoreState['dataByDay'],
 ): Pick<FiltersStoreState, 'filtered' | 'general'> => {
-  const { activeFilters } = useFiltersStore.getState();
+  const { mode, activeFilters: activeFiltersRaw } = useFiltersStore.getState();
+  const activeFilters = {
+    ...activeFiltersRaw,
+    // We don't care about home countries when we check sport
+    homeCountriesCodes: mode === 'sport' ? [] : activeFiltersRaw.homeCountriesCodes,
+  };
 
   const dataByDateSorted = Object.keys(dataByDay).sort() as DateYYYYMMDD[];
   const sortedFrom = dataByDateSorted.at(0);
   const sortedTo = dataByDateSorted.at(-1);
   const fullDateRange = sortedFrom && sortedTo ? getDateRange(sortedFrom, sortedTo) : dataByDateSorted;
 
-  const {
-    summaryByDay,
-    streaks,
-    current,
-    dateOfUnlockingByCountry,
-    yearOfUnlockingByDateMMDD,
-    totalDistanceByActivityTypeByYearByMonth,
-  } = fullDateRange.reduce(
+  const { summaryByDay, streaks, current, dateOfUnlockingByCountry, yearOfUnlockingByDateMMDD } = fullDateRange.reduce(
     (stack: StackByDay, dateYYYYMMDD) => filterStackByDay(stack, dateYYYYMMDD, { dataByDay, activeFilters }),
     {
       summaryByDay: {},
@@ -43,7 +41,6 @@ export const getFiltered = (
       indexInSortingByUnlocking: 0,
       dateOfUnlockingByCountry: {},
       yearOfUnlockingByDateMMDD: {},
-      totalDistanceByActivityTypeByYearByMonth: {},
     },
   );
 
@@ -58,29 +55,26 @@ export const getFiltered = (
 
   const { summaryByMonth, summary } = Object.values(summaryByDay)
     .filter(filterEmpty)
-    .reduce(
-      (stack: StackByMonth, summaryDay) =>
-        filterStackByMonth(stack, summaryDay, { activeFilters, totalDistanceByActivityTypeByYearByMonth }),
-      {
-        summaryByMonth: {},
-        summary: {
-          totalDays: 0,
-          totalDaysAbroad: 0,
-          maxCountriesInDay: 0,
-          maxCountriesUnlockedInDay: 0,
-          maxYearsAbroadInDay: 0,
-          totalDistanceByActivityType: { all: 0 },
-          maxTotalDistanceInDayByActivityType: { all: 0 },
-          maxDistanceInOneDayByActivityType: { all: 0 },
-          activeDays: [],
-          countriesCodes: [],
-          countriesCodesByYear: {},
-          countriesUnlocked: [],
-        },
+    .reduce((stack: StackByMonth, summaryDay) => filterStackByMonth(stack, summaryDay, { activeFilters }), {
+      summaryByMonth: {},
+      summary: {
+        totalDays: 0,
+        totalDaysAbroad: 0,
+        maxCountriesInDay: 0,
+        maxCountriesUnlockedInDay: 0,
+        maxYearsAbroadInDay: 0,
+        totalDistanceByActivityType: { all: 0 },
+        maxTotalDistanceInDayByActivityType: { all: 0 },
+        maxDistanceInOneDayByActivityType: { all: 0 },
+        maxDistanceInOneCountryInOneDayByActivityType: { all: 0 },
+        activeDays: [],
+        countriesCodes: [],
+        countriesCodesByYear: {},
+        countriesUnlocked: [],
       },
-    );
+    });
 
-  const summaryByYear = filterByYear({ dateOfUnlockingByCountry, yearOfUnlockingByDateMMDD });
+  const summaryByYear = filterByYear({ dateOfUnlockingByCountry, yearOfUnlockingByDateMMDD, summaryByMonth });
 
   return {
     filtered: {

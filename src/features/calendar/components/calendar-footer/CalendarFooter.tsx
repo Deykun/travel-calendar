@@ -4,7 +4,9 @@ import { Button } from '@/components/button/Button';
 import IconCalendarSmile from '@/components/icons/IconCalendarSmile';
 import IconGear from '@/components/icons/IconGear';
 import IconTravel from '@/components/icons/IconTravel';
+import { useModeVisibility } from '@/features/calendar-mode/hooks/useModeVisibility';
 import useFiltersStore from '@/features/filters/stores/useFilterStore';
+import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { CalendarFootnote } from '@/features/share/components/CalendarFootnote';
 import { openSidebarSettings } from '@/features/sidebar/stores/useSidebarStore';
@@ -16,6 +18,8 @@ import { CountrySummary } from '../calendar-header/CountrySummary';
 
 export function CalendarFooter() {
   const integration = useDataStore((store) => store.integration);
+  const isTravelActive = useModeVisibility('travel');
+  const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
 
   const homeCountriesCodes = useFiltersStore((store) => store.activeFilters.homeCountriesCodes || EMPTY_ARRAY);
 
@@ -25,9 +29,12 @@ export function CalendarFooter() {
     return null;
   }
 
+  const shouldShowHomeCountrySection =
+    (isTravelActive || counterShouldShow === 'totalDistanceInOneDayInOneCountry') && homeCountriesCodes.length > 0;
+
   return (
     <section className={cn(classNamesLayoutGap, classNamesLayoutPx, classNamesLayoutGrid, 'my-8', 'group')}>
-      {homeCountriesCodes.length > 0 && (
+      {shouldShowHomeCountrySection && (
         <div className="col-span-4 p-5 relative">
           <div className="flex gap-8 items-center mb-4">
             <button

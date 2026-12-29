@@ -7,6 +7,7 @@ import IconGlobe from '@/components/icons/IconGlobe';
 import IconTravel from '@/components/icons/IconTravel';
 import { useFlagsForDay } from '@/features/filters/hooks/useFlagsForDate';
 import useFiltersStore from '@/features/filters/stores/useFilterStore';
+import { getYearsAbroad } from '@/features/filters/utils/get-years-abroad';
 import { ToggleShowHome } from '@/features/preferences/components/ToggleShowHome';
 import { openSidebar } from '@/features/sidebar/stores/useSidebarStore';
 import type { DateMMDD } from '@/types';
@@ -39,14 +40,11 @@ export const SidebarDay = ({ className, dayKey }: Props) => {
     countryCode: '',
   });
 
-  const yearsAbroad = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.yearsAbroad || EMPTY_ARRAY);
-  const countriesCodes = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.countriesCodes || EMPTY_ARRAY);
-  const totalKm = useFiltersStore((store) =>
-    Math.round(store.filtered.summaryByDay[dayKey]?.totalDistanceByActivityType?.all || 0),
-  );
-  const maxKmInOneDay = useFiltersStore((store) =>
-    Math.round(store.filtered.summaryByDay[dayKey]?.maxDistanceInOneDayByActivityType?.all || 0),
-  );
+  const byYear = useFiltersStore((store) => store.filtered.summaryByDay[dayKey]?.byYear);
+  const yearsAbroad = getYearsAbroad(byYear);
+  const totalCountries = Object.keys(byYear?.meta.byCountry ?? {}).length;
+  const totalKm = Math.round(byYear?.meta.byActivity.all || 0);
+  const maxKmInOneDay = Math.round(Math.max(0, ...yearsAbroad.map((year) => byYear?.[year]?.meta.byActivity.all || 0)));
 
   const { t } = useTranslation();
 
@@ -73,7 +71,7 @@ export const SidebarDay = ({ className, dayKey }: Props) => {
         </h2>
         <div className="grid grid-cols-2 gap-2 mb-4">
           <div className="inline-flex flex-col gap-2 items-center">
-            <IconTravel total={countriesCodes.length} shouldShowAllNumbers />
+            <IconTravel total={totalCountries} shouldShowAllNumbers />
             <span className="text-[#b3b3a8] text-sm tracking-wider">{t('summary.totalCountries')}</span>
           </div>
           <div className="inline-flex flex-col gap-2 items-center">

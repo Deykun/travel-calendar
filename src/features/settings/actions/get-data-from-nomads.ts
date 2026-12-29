@@ -1,4 +1,4 @@
-import { setDateFilter, setHomeCountriesCodes } from '@/features/filters/stores/useFilterStore';
+import { setCalendarMode, setDateFilter, setHomeCountriesCodes } from '@/features/filters/stores/useFilterStore';
 import type { DateYYYYMMDD } from '@/types';
 
 import { APP_VERSION, setIntegration } from '../stores/useDateStore';
@@ -78,6 +78,7 @@ export const getDataFromNomads = async ({ username }: Params): Promise<FetchResp
     .filter(([, activeDays]) => (activeDays || []).length >= 365)
     .map(([countryCode]) => countryCode);
 
+  setCalendarMode('travel');
   setHomeCountriesCodes(homeCountries);
   setDateFilter(undefined, undefined);
 

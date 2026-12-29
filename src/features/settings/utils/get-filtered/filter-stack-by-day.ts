@@ -1,12 +1,12 @@
 import { isAfter } from 'date-fns';
 import { isBefore } from 'date-fns/isBefore';
 
-import type { FiltersStoreState } from '@/features/filters/stores/useFilterStore';
+import type { FiltersStoreState, SummaryDayYear } from '@/features/filters/stores/useFilterStore';
 import type { DateYYYYMMDD, DistanceByActivity } from '@/types';
 import { mergeUnique } from '@/utils/array';
-import { addDistanceByActivity, setMaxDistanceByActivity } from '@/utils/distance';
+import { addDistanceByActivity } from '@/utils/distance';
 
-import { getDateWithoutYear, getIsFuture, getMonthWithoutDay, stringDateToObject } from '../../../../utils/date';
+import { getDateWithoutYear, getIsFuture, stringDateToObject } from '../../../../utils/date';
 import type { DataStoreState } from '../../stores/useDateStore';
 import { closeCurrentStreak, extendCurrentStreak } from './core/streaks';
 import { extendYearSummary } from './core/year-summary';
@@ -71,77 +71,51 @@ export const filterStackByDay = (
   if (!stack.summaryByDay[dayWithoutYear]) {
     stack.summaryByDay[dayWithoutYear] = {
       dayKey: dayWithoutYear,
-      countriesCodes: [],
-      countriesUnlockedThisDay: [],
-      countriesCodesByYear: {},
       sourceDates: [],
-      yearsAbroad: [],
-      indexInSortingByUnlocking: undefined,
       totalDays: 0,
-      totalDaysAbroad: 0,
-      totalUnlockedCountries: 0,
-      totalDistanceByActivityType: { all: 0 },
-      maxDistanceInOneDayByActivityType: { all: 0 },
+      byYear: {
+        meta: {
+          byActivity: { all: 0 },
+          byCountry: {},
+          countriesUnlockedThisDay: [],
+          indexInSortingByUnlocking: undefined,
+        },
+      },
     };
   }
 
-  const distanceByActivityType: DistanceByActivity = { all: 0 };
-
-  Object.entries(dataDay.distanceByCountryByActivity ?? {}).forEach(([countryCode, distanceByActivity]) => {
-    if (!distanceByActivity || homeCountriesCodes.includes(countryCode)) {
-      return;
-    }
-
-    addDistanceByActivity(distanceByActivityType, distanceByActivity);
-  });
-
-  addDistanceByActivity(stack.summaryByDay[dayWithoutYear].totalDistanceByActivityType, distanceByActivityType);
-  setMaxDistanceByActivity(
-    stack.summaryByDay[dayWithoutYear].maxDistanceInOneDayByActivityType,
-    distanceByActivityType,
-  );
-
-  const monthNumber = getMonthWithoutDay(dayWithoutYear);
-  const totalDistanceByActivityTypeByYear = (stack.totalDistanceByActivityTypeByYearByMonth[monthNumber] ??= {});
-  addDistanceByActivity((totalDistanceByActivityTypeByYear[year] ??= { all: 0 }), distanceByActivityType);
+  const { byYear } = stack.summaryByDay[dayWithoutYear];
 
   stack.summaryByDay[dayWithoutYear].totalDays += 1;
-  if (filteredCountriesForDay.length > 0) {
-    stack.summaryByDay[dayWithoutYear].totalDaysAbroad += 1;
-    stack.summaryByDay[dayWithoutYear].yearsAbroad = mergeUnique(stack.summaryByDay[dayWithoutYear].yearsAbroad, [
-      String(year),
-    ]);
-
-    if (stack.summaryByDay[dayWithoutYear].indexInSortingByUnlocking === undefined) {
-      stack.indexInSortingByUnlocking += 1;
-      stack.summaryByDay[dayWithoutYear].indexInSortingByUnlocking = stack.indexInSortingByUnlocking;
-    }
-
-    if (filteredUnlockedForDay.length) {
-      stack.summaryByDay[dayWithoutYear].totalUnlockedCountries += filteredUnlockedForDay.length;
-      stack.summaryByDay[dayWithoutYear].countriesUnlockedThisDay = mergeUnique(
-        stack.summaryByDay[dayWithoutYear].countriesUnlockedThisDay,
-        filteredUnlockedForDay,
-      );
-    }
-  }
-
   stack.summaryByDay[dayWithoutYear].sourceDates = mergeUnique(stack.summaryByDay[dayWithoutYear].sourceDates, [
     dataDay.date,
   ]);
 
-  stack.summaryByDay[dayWithoutYear].countriesCodes = mergeUnique(
-    stack.summaryByDay[dayWithoutYear].countriesCodes,
-    filteredCountriesForDay,
-  );
-
-  stack.summaryByDay[dayWithoutYear].countriesCodesByYear[year] = mergeUnique(
-    stack.summaryByDay[dayWithoutYear].countriesCodesByYear[year],
-    filteredCountriesForDay,
-  );
-
   // It can be both if the selected day is when we go abroad or when we return.
   const isAbroad = filteredCountriesForDay.length > 0;
+
+  if (isAbroad) {
+    const summaryYear: SummaryDayYear = { meta: { byActivity: { all: 0 } }, byCountry: {} };
+
+    filteredCountriesForDay.forEach((countryCode) => {
+      const byActivity: DistanceByActivity = { all: 0, ...dataDay.distanceByCountryByActivity?.[countryCode] };
+      const totalForCountry = (byYear.meta.byCountry[countryCode] ??= { countryCode, byActivity: { all: 0 } });
+
+      summaryYear.byCountry[countryCode] = { countryCode, byActivity };
+      addDistanceByActivity(summaryYear.meta.byActivity, byActivity);
+      addDistanceByActivity(totalForCountry.byActivity, byActivity);
+    });
+
+    addDistanceByActivity(byYear.meta.byActivity, summaryYear.meta.byActivity);
+    byYear[`${year}`] = summaryYear;
+
+    if (byYear.meta.indexInSortingByUnlocking === undefined) {
+      stack.indexInSortingByUnlocking += 1;
+      byYear.meta.indexInSortingByUnlocking = stack.indexInSortingByUnlocking;
+    }
+
+    byYear.meta.countriesUnlockedThisDay = mergeUnique(byYear.meta.countriesUnlockedThisDay, filteredUnlockedForDay);
+  }
 
   // We don't break streaks if someone visits the country but the same day they were abroad
   const shouldStopStreak = !isAbroad || isLastDayOfRange;

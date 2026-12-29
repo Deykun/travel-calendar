@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCounterShouldShowFilter } from '@/features/filters/hooks/useCounterShouldShowFilter';
 import { useTimeRange } from '@/features/filters/hooks/useRange';
+import { useShouldShowNumber } from '@/features/preferences/hooks/useShouldShowNumber';
 import usePreferencesStore, { type CounterShowOption } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { classNamesLayoutGap, classNamesLayoutGrid, classNamesLayoutPx } from '@/layouts/layout-app';
@@ -16,13 +17,14 @@ type Props = {
 };
 
 const titleByCountryShouldShow: Record<CounterShowOption, string> = {
-  numberOfCountries: 'summary.totalCountries',
-  yearsAbroad: 'summary.totalYearsAbroad',
-  numberOfUnlockedCountries: 'summary.numberOfUnlockedCountries',
+  totalCountriesAbroad: 'summary.totalCountries',
+  totalYearsAbroad: 'summary.totalYearsAbroad',
+  totalFirstVisitCountriesAbroad: 'summary.totalFirstVisitCountriesAbroad',
   yearOfUnlocking: 'summary.yearOfUnlocking',
   lastYearAbroad: 'summary.lastYearAbroad',
   totalDistance: 'summary.totalDistance',
   totalDistanceInOneDay: 'summary.totalDistanceInOneDay',
+  totalDistanceInOneDayInOneCountry: 'summary.totalDistanceInOneDayInOneCountry',
 };
 
 export const Calendar = ({ className }: Props) => {
@@ -31,7 +33,7 @@ export const Calendar = ({ className }: Props) => {
 
   const dataStatus = useDataStore((store) => store.status);
   const counterShouldShow = usePreferencesStore((store) => store.calendar.counterShouldShow);
-  const shouldShowNumber = usePreferencesStore((store) => store.numbers.shouldShowNumber);
+  const { shouldShowNumber } = useShouldShowNumber();
 
   const counterShouldShowFilter = useCounterShouldShowFilter();
 
@@ -40,11 +42,14 @@ export const Calendar = ({ className }: Props) => {
       return { title: 'summary.abroad' };
     }
 
-    if (counterShouldShow === 'yearsAbroad' && fromYear === toYear) {
+    if (counterShouldShow === 'totalYearsAbroad' && fromYear === toYear) {
       return { title: 'summary.abroad' };
     }
 
-    const isDistance = counterShouldShow === 'totalDistance' || counterShouldShow === 'totalDistanceInOneDay';
+    const isDistance =
+      counterShouldShow === 'totalDistance' ||
+      counterShouldShow === 'totalDistanceInOneDay' ||
+      counterShouldShow === 'totalDistanceInOneDayInOneCountry';
     if (isDistance && counterShouldShowFilter !== 'all') {
       return { title: titleByCountryShouldShow[counterShouldShow], subtitle: counterShouldShowFilter };
     }

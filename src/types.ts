@@ -15,6 +15,14 @@ export type MetadataPlace = {
 
 export type DistanceByActivity = { all: number } & { [activityType: string]: number };
 
+export type DistanceByActivityByCountry = { all: DistanceByActivity } & { [countryCode: string]: DistanceByActivity };
+
+type DistanceByActivityByYear = { [year: number | string]: DistanceByActivity };
+
+export type DistanceByActivityByYearByCountry = { all: DistanceByActivityByYear } & {
+  [countryCode: string]: DistanceByActivityByYear;
+};
+
 export type MetadataDay = {
   date: DateYYYYMMDD;
   countriesCodes: string[];
