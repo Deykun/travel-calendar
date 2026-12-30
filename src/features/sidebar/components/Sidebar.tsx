@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { ToggleCalendarZoom } from '@/features/calendar-zoom/components/ToggleCalendarZoom';
 import { ButtonFilter } from '@/features/filters/components/ButtonFilter';
 import { ButtonSettings } from '@/features/settings/components/ButtonSettings';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -52,6 +53,7 @@ export function Sidebar({ className = '' }: Props) {
       >
         <ButtonSettings shouldShowLabel={!isSmallScreen || sidebar?.type === 'setting'} />
         <ButtonFilter shouldShowLabel={!isSmallScreen || sidebar?.type === 'filters'} />
+        <ToggleCalendarZoom />
         <SidebarToggle className="ml-auto [@media(min-width:860px)]:hidden" />
       </header>
       <button

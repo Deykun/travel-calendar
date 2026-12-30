@@ -1,3 +1,4 @@
+import { ZoomProvider } from './features/calendar-zoom/components/ZoomProvider';
 import { CalendarFooter } from './features/calendar/components/calendar-footer/CalendarFooter';
 import { CalendarHeader } from './features/calendar/components/calendar-header/CalendarHeader';
 import { Calendar } from './features/calendar/components/calendar/Calendar';
@@ -25,16 +26,18 @@ function App() {
         <Sidebar className="shrink-0" />
         <div className="w-full">
           <div className="overflow-hidden [@media(min-width:860px)]:pl-100 py-12">
-            <div id="shareable-content-container">
-              <div id="shareable-content-wrapper">
-                <div id="shareable-content" className="@container max-w-[2000px] mx-auto py-12">
-                  <div id="shareable-content-bg" />
-                  <CalendarHeader />
-                  <Calendar />
-                  <CalendarFooter />
+            <ZoomProvider>
+              <div id="shareable-content-container">
+                <div id="shareable-content-wrapper">
+                  <div id="shareable-content" className="@container max-w-[2000px] mx-auto py-12">
+                    <div id="shareable-content-bg" />
+                    <CalendarHeader />
+                    <Calendar />
+                    <CalendarFooter />
+                  </div>
                 </div>
               </div>
-            </div>
+            </ZoomProvider>
             <div className="mt-6 flex flex-wrap justify-center gap-4 empty:hidden">
               <ButtonGoToNomads />
               <ButtonCopySharableLink />
