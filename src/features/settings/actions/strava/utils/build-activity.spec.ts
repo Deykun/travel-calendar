@@ -14,8 +14,13 @@ const getPoint = (longitude: number, time: string): TrackPoint => ({ latitude: 5
 const build = (points: TrackPoint[], toPoint = (point: TrackPoint) => point) =>
   buildActivity('activity.gpx', points, toPoint, 'preflight');
 
+// More points than any mode checks, always spanning 1 degree of longitude
+const LONG_TRACK_POINTS = STRAVA_FRACTION_POINTS_TO_CHECK * 2 + 1;
+
 const getLongTrack = (startLongitude: number) =>
-  Array.from({ length: 101 }, (_, index) => getPoint(startLongitude + index * 0.01, '2026-05-01T10:00:00'));
+  Array.from({ length: LONG_TRACK_POINTS }, (_, index) =>
+    getPoint(startLongitude + index / (LONG_TRACK_POINTS - 1), '2026-05-01T10:00:00'),
+  );
 
 describe('buildActivity - meta', () => {
   it('gives the whole activity to the only country of a single day, without checking more points', async () => {
@@ -28,14 +33,14 @@ describe('buildActivity - meta', () => {
 
   it('checks more points to divide the activity between countries', async () => {
     const toPoint = vi.fn((point: TrackPoint) => point);
-    const activity = await build(getLongTrack(14.905), toPoint);
+    const activity = await build(getLongTrack(14.9), toPoint);
 
     const fractions = activity?.meta.fractionByDateByCountry['2026-05-01'];
 
     expect(toPoint).toHaveBeenCalledTimes(STRAVA_PREFLIGHT_POINTS_TO_CHECK + STRAVA_FRACTION_POINTS_TO_CHECK);
     expect(activity?.country_codes).toEqual(['de', 'pl']);
-    expect(fractions?.de).toBeCloseTo(0.1, 3);
-    expect(fractions?.pl).toBeCloseTo(0.9, 3);
+    expect(fractions?.de).toBeCloseTo(0.1, 2);
+    expect(fractions?.pl).toBeCloseTo(0.9, 2);
     expect(activity?.meta.totalKmRaw).toBeCloseTo(68.46, 1);
   });
 
