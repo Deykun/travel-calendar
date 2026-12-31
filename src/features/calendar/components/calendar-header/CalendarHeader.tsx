@@ -23,6 +23,8 @@ import { getDayValueFromKm, getShortKmLabel } from '@/utils/distance';
 import { roundWithPrecision } from '@/utils/math';
 import { cn } from '@/utils/tailwind';
 
+import { Week } from '../calendar/Week';
+
 export function CalendarHeader() {
   const lastUpdate = useDataStore((store) => store.integration.lastUpdate);
   const totalDaysAbroad = useFiltersStore((store) => store.filtered.summary.totalDaysAbroad);

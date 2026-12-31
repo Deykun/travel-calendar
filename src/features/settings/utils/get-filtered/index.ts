@@ -13,7 +13,8 @@ import { toStreaksByType } from './core/streaks';
 import { filterByYear } from './filter-by-year';
 import { filterStackByDay } from './filter-stack-by-day';
 import { filterStackByMonth } from './filter-stack-by-month';
-import type { StackByDay, StackByMonth } from './types';
+import { filterStackByWeekDay } from './filter-stack-by-week-day';
+import type { StackByDay, StackByMonth, StackByWeekday } from './types';
 
 export const getFiltered = (
   dataByDay: DataStoreState['dataByDay'],
@@ -49,6 +50,11 @@ export const getFiltered = (
     streaks.push(current.streak);
   }
 
+  const { summaryByWeekday } = dataByDateSorted.reduce(
+    (stack: StackByWeekday, dateYYYYMMDD) => filterStackByWeekDay(stack, dateYYYYMMDD, { dataByDay, activeFilters }),
+    { summaryByWeekday: {} },
+  );
+
   const regularStreaksMaxDays = streaks.sort((a, b) => b.count - a.count);
   const kindStreaksMaxDays = getKindStreaks(regularStreaksMaxDays, GAP_BY_STREAK_KIND.kind);
   const veryKindStreaksMaxDays = getKindStreaks(regularStreaksMaxDays, GAP_BY_STREAK_KIND.veryKind);
@@ -79,6 +85,7 @@ export const getFiltered = (
   return {
     filtered: {
       summaryByDay,
+      summaryByWeekday,
       summaryByMonth,
       summaryByYear,
       summary,

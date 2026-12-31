@@ -16,4 +16,6 @@ export type StackByDay = {
   };
 };
 
+export type StackByWeekday = Pick<FiltersStoreState['filtered'], 'summaryByWeekday'>;
+
 export type StackByMonth = Pick<FiltersStoreState['filtered'], 'summaryByMonth' | 'summary'>;

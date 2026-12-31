@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
-import type { MonthNumber } from '@/features/calendar/types';
+import type { MonthNumber, WeekdayNumber } from '@/features/calendar/types';
 import { setPreferencesForCalendarMode } from '@/features/preferences/stores/usePreferencesStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import { getFiltered } from '@/features/settings/utils/get-filtered';
@@ -44,6 +44,37 @@ export type SummaryDay = {
       indexInSortingByUnlocking: number | undefined;
     };
     [year: `${number}`]: SummaryDayYear;
+  };
+};
+
+export type SummaryWeekdayYear = {
+  meta: {
+    totalDaysAbroad: number;
+    byActivity: DistanceByActivity;
+  };
+  byCountry: SummaryDayByCountry;
+};
+
+export type SummaryWeekday = {
+  weekday: WeekdayNumber;
+  totalDays: number;
+  totalDaysAbroad: number;
+  // Best YYYY-MM-DD of the weekday, e.g. 2024-05-01: 50
+  maxDistanceInOneDayByActivityType: DistanceByActivity;
+  // Best YYYY-MM-DD of a single country, e.g. 2024-05-01 pl: 40
+  maxDistanceInOneCountryInOneDayByActivityType: DistanceByActivity;
+  // Best YYYY-MM-DD of each country, e.g. pl: 2024-05-01: 40, de: 2023-05-02: 15
+  maxDistanceInOneDayByCountry: SummaryDayByCountry;
+  // Only years abroad have an entry
+  byYear: {
+    meta: {
+      // Total from all years all countries
+      byActivity: DistanceByActivity;
+      // Total from all years
+      byCountry: SummaryDayByCountry;
+      countriesUnlockedThisDay: string[];
+    };
+    [year: `${number}`]: SummaryWeekdayYear;
   };
 };
 
@@ -131,6 +162,9 @@ export type FiltersStoreState = {
     summaryByDay: {
       [dayKey: string]: SummaryDay | undefined;
     };
+    summaryByWeekday: {
+      [weekday in WeekdayNumber]?: SummaryWeekday;
+    };
     summaryByMonth: {
       [monthKey: string]: SummaryMonth | undefined;
     };
@@ -189,6 +223,7 @@ const emptyStore: FiltersStoreState = {
       countriesCodesByYear: {},
     },
     summaryByDay: {},
+    summaryByWeekday: {},
     summaryByMonth: {},
     summaryByYear: {},
     streaks: {
