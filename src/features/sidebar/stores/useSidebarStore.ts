@@ -13,6 +13,7 @@ export const SCROLL_TARGET = {
   HOME: 'home',
   TRIPS: 'trips',
   DATES: 'dates',
+  DAY_VALUE: 'day-value',
 } as const;
 
 export type SidebarScrollTarget = (typeof SCROLL_TARGET)[keyof typeof SCROLL_TARGET];

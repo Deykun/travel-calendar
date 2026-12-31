@@ -6,6 +6,7 @@ import { useModeVisibility } from '@/features/calendar-mode/hooks/useModeVisibil
 import { useShouldShowNumber } from '@/features/preferences/hooks/useShouldShowNumber';
 import { toggleShouldShowNumber } from '@/features/preferences/stores/usePreferencesStore';
 import { Pane } from '@/features/sidebar/components/pane/Pane';
+import { SCROLL_TARGET } from '@/features/sidebar/stores/useSidebarStore';
 import { cn } from '@/utils/tailwind';
 
 import { SubPaneDayNumber } from './SubPaneDayNumber';
@@ -18,7 +19,7 @@ export function PaneVisibilityNumber() {
   const { t } = useTranslation();
 
   return (
-    <Pane>
+    <Pane id={SCROLL_TARGET.DAY_VALUE}>
       <Pane.Title>{t('preferences.dayNumber')}</Pane.Title>
       <ModeVisibility mode="travel">
         <Pane.Subtitle>{t('preferences.calendarDayNumber')}</Pane.Subtitle>

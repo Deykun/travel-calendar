@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useShouldShowNumber } from '@/features/preferences/hooks/useShouldShowNumber';
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
+import { SCROLL_TARGET, openSidebarFilters } from '@/features/sidebar/stores/useSidebarStore';
 import { cn } from '@/utils/tailwind';
 
 import { useCalendarTitle } from '../../hooks/useCalendarTitle';
@@ -27,13 +28,19 @@ export const Week = ({ className = '' }: Props) => {
     <article className={cn('p-5 pt-3', 'bg-[#111110]', 'text-center', 'rounded-lg', 'relative hover:z-10', className)}>
       <h2 className={cn('text-2xl text-white', 'font-semibold mb-1')}>{t('week.title')}</h2>
       <p className="text-xs text-[#c6c7a7] tracking-wider mb-4">
-        {shouldShowDaysAbroad ? t('summary.totalDaysAbroad') : t(title)}
-        {!shouldShowDaysAbroad && subtitle && (
-          <>
-            {': '}
-            <span className="text-[#d8da51]">{subtitle}</span>
-          </>
-        )}
+        <button
+          className="duration-500 rounded-lg hover:bg-[#fffb000d] px-2"
+          onClick={() => openSidebarFilters(SCROLL_TARGET.DAY_VALUE)}
+          type="button"
+        >
+          {shouldShowDaysAbroad ? t('summary.totalDaysAbroad') : t(title)}
+          {!shouldShowDaysAbroad && subtitle && (
+            <>
+              {': '}
+              <span className="text-[#d8da51]">{subtitle}</span>
+            </>
+          )}
+        </button>
       </p>
       <div className={cn('grid grid-cols-7 gap-x-1.5 gap-y-1')}>
         {WEEKDAYS.map((weekday) => (

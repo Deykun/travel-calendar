@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/button/Button';
-import IconGear from '@/components/icons/IconGear';
 import IconPlus from '@/components/icons/IconPlus';
 import IconTravel from '@/components/icons/IconTravel';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
@@ -22,8 +20,6 @@ import { getArrayOfYears } from '@/utils/date';
 import { getDayValueFromKm, getShortKmLabel } from '@/utils/distance';
 import { roundWithPrecision } from '@/utils/math';
 import { cn } from '@/utils/tailwind';
-
-import { Week } from '../calendar/Week';
 
 export function CalendarHeader() {
   const lastUpdate = useDataStore((store) => store.integration.lastUpdate);
@@ -68,11 +64,13 @@ export function CalendarHeader() {
         <ModeVisibility mode="sport">
           <DistanceCountries className="absolute top-5 left-5" place="year" />
         </ModeVisibility>
-        <div
+        <button
           className={cn(
-            'grid pointer-events-none',
+            'grid m-auto',
+            'duration-500 rounded-lg hover:bg-[#fffb000d]',
             'text-center text-[100px] lg:text-[150px] leading-none font-semibold',
           )}
+          onClick={() => openSidebarFilters(SCROLL_TARGET.DATES)}
         >
           {years.map((year) => (
             <span
@@ -85,20 +83,8 @@ export function CalendarHeader() {
               {year}
             </span>
           ))}
-        </div>
+        </button>
         <VisitedDays className="absolute top-5 right-5" place="year" max={366} />
-        <Button
-          className={cn(
-            'absolute bottom-4 right-4',
-            'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
-            'duration-150',
-          )}
-          size="sm"
-          variant="secondary"
-          onClick={() => openSidebarFilters(SCROLL_TARGET.DATES)}
-        >
-          <IconGear />
-        </Button>
       </div>
       <ModeVisibility mode="travel">
         <StreaksSummary />

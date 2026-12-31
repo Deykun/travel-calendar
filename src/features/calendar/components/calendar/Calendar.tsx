@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import useDataStore from '@/features/settings/stores/useDateStore';
+import { SCROLL_TARGET, openSidebarFilters } from '@/features/sidebar/stores/useSidebarStore';
 import { classNamesLayoutGap, classNamesLayoutGrid, classNamesLayoutPx } from '@/layouts/layout-app';
 import { cn } from '@/utils/tailwind';
 
@@ -27,13 +28,19 @@ export const Calendar = ({ className }: Props) => {
     <>
       <div className={cn(classNamesLayoutPx, 'text-center', 'mb-6')}>
         <h2 className="text-2xl text-white font-semibold">
-          {t(title)}
-          {subtitle && (
-            <>
-              {': '}
-              <span className="text-[#d8da51]">{subtitle}</span>
-            </>
-          )}
+          <button
+            className="duration-500 rounded-lg hover:bg-[#fffb000d] px-2"
+            onClick={() => openSidebarFilters(SCROLL_TARGET.DAY_VALUE)}
+            type="button"
+          >
+            {t(title)}
+            {subtitle && (
+              <>
+                {': '}
+                <span className="text-[#d8da51]">{subtitle}</span>
+              </>
+            )}
+          </button>
         </h2>
       </div>
       <div className={cn(classNamesLayoutGap, classNamesLayoutPx, classNamesLayoutGrid, className)}>

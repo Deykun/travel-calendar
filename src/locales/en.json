@@ -104,6 +104,8 @@
   "preferences.shouldHighlightNewCountries.calendar": "In calendar",
   "preferences.shouldIncludeFuture": "Show future trips",
   "preferences.streaks.title": "Trips",
+  "preferences.shouldShowStreaksSummary": "Show trips",
+  "preferences.shouldShowStreaksSummary.tip": "Visible only in calendar mode: Travel.",
   "preferences.streaksAccumulation.title": "Streak accumulation",
   "preferences.shouldShowStreaks": "Streaks",
   "preferences.shouldShowKindStreaks": "Kind streaks",

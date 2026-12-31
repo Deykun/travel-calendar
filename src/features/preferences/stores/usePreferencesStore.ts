@@ -36,6 +36,7 @@ export type PreferencesStoreState = {
     shouldShowHome: boolean;
   };
   streaks: {
+    shouldShowStreaks: boolean;
     typeToShow: StreakKind;
     shouldHighlightNewCountries: boolean;
   };
@@ -68,6 +69,7 @@ const emptyStore: PreferencesStoreState = {
     shouldShowHome: false,
   },
   streaks: {
+    shouldShowStreaks: true,
     typeToShow: 'kind',
     shouldHighlightNewCountries: true,
   },
@@ -159,6 +161,15 @@ export const toggleShouldHighlightNewCountriesInCalendar = (valueToSet?: boolean
     calendar: {
       ...state.calendar,
       shouldHighlightNewCountries: valueToSet ?? !state.calendar.shouldHighlightNewCountries,
+    },
+  }));
+};
+
+export const toggleShouldShowStreaks = (valueToSet?: boolean) => {
+  usePreferencesStore.setState((state) => ({
+    streaks: {
+      ...state.streaks,
+      shouldShowStreaks: valueToSet ?? !state.streaks.shouldShowStreaks,
     },
   }));
 };

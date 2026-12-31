@@ -113,6 +113,8 @@
   "preferences.shouldHighlightNewCountries.calendar": "W kalendarzu",
   "preferences.shouldIncludeFuture": "Pokazuj przyszłe podróże",
   "preferences.streaks.title": "Podróże",
+  "preferences.shouldShowStreaksSummary": "Pokazuj podróże",
+  "preferences.shouldShowStreaksSummary.tip": "Widoczne tylko w trybie kalendarza: Podróże.",
   "preferences.streaksAccumulation.title": "Liczenie serii",
   "preferences.shouldShowStreaks": "Serie",
   "preferences.shouldShowKindStreaks": "Przyjazne serie",
