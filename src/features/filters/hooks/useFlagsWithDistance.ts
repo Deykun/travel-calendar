@@ -3,21 +3,24 @@ import { useMemo } from 'react';
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
 import { EMPTY_ARRAY } from '@/utils/empty';
 
-import type { SummaryDay } from '../stores/useFilterStore';
+import type { SummaryDay, SummaryWeekday } from '../stores/useFilterStore';
 import { getYearsAbroad } from '../utils/get-years-abroad';
 import { getFlagsEntriesGroupedByYearSimple } from './flags-for-dates/getFlagsEntriesGroupedByYear';
 import { useCounterShouldShowFilter } from './useCounterShouldShowFilter';
 import type { FlagData } from './useFlagsForDate';
 
 export function useFlagsWithDistance(
-  byYearByCountryByActivityType: SummaryDay['byYear'] | undefined,
+  byYearByCountryByActivityType: SummaryDay['byYear'] | SummaryWeekday['byYear'] | undefined,
   {
     shouldShowDistance = true,
     shouldShowUnlockedCountries = true,
+    shouldGroupConsecutiveYears = false,
     distanceMode = 'total',
   }: {
     shouldShowDistance?: boolean;
     shouldShowUnlockedCountries?: boolean;
+    // Grouped flags cover many years, so they only fit the total distanceMode
+    shouldGroupConsecutiveYears?: boolean;
     distanceMode?: 'total' | 'totalDay';
   } = {},
 ) {
@@ -37,7 +40,7 @@ export function useFlagsWithDistance(
           Object.keys(byYearByCountryByActivityType?.[year]?.byCountry ?? {}),
         ]),
       ),
-      shouldGroupConsecutiveYears: false,
+      shouldGroupConsecutiveYears,
       countriesUnlockedThisDay,
     });
 
@@ -68,6 +71,7 @@ export function useFlagsWithDistance(
     byYearByCountryByActivityType,
     counterShouldShow,
     distanceMode,
+    shouldGroupConsecutiveYears,
     shouldHighlightNewCountries,
     shouldShowDistance,
     shouldShowUnlockedCountries,

@@ -1,6 +1,6 @@
-import { parseISO } from 'date-fns';
+import { getISODay, parseISO } from 'date-fns';
 
-import type { MonthNumber } from '@/features/calendar/types';
+import type { MonthNumber, WeekdayNumber } from '@/features/calendar/types';
 import type { DateLike, DateMMDD, DateYYYYMMDD } from '@/types';
 
 // 2026-03-28
@@ -71,6 +71,11 @@ export function getYearFromDate(date: string): number {
 // 03-28 -> 03
 export function getMonthWithoutDay(date: string): MonthNumber {
   return Number(date.split('-').at(0)) as MonthNumber;
+}
+
+// 2026-03-28 -> 6
+export function getWeekday(date: DateYYYYMMDD): WeekdayNumber {
+  return getISODay(parseISO(date)) as WeekdayNumber;
 }
 
 export function getIsFuture(date: string): boolean {

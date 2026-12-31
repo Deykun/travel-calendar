@@ -21,6 +21,9 @@ const classNamesBox = cn(
 const classNamesSubheading = cn('text-xl text-white', 'font-semibold');
 
 const INTRO_POINTS = ['point1', 'point2', 'point3'] as const;
+const INTRO_SPORT_POINTS = ['sportPoint1', 'sportPoint2'] as const;
+
+const classNamesList = cn('list-disc pl-4', 'flex flex-col gap-1', 'text-sm');
 
 export function AppIntro() {
   const { t } = useTranslation();
@@ -53,11 +56,18 @@ export function AppIntro() {
         <h1 className={cn('text-3xl text-white', 'font-semibold mb-1')}>{t('integration.intro.title')}</h1>
         <p>{t('integration.intro.text')}</p>
         <h2 className={cn(classNamesSubheading, 'mt-3')}>{t('integration.intro.listTitle')}</h2>
-        <ul className={cn('list-disc pl-4', 'flex flex-col gap-1', 'text-sm')}>
+        <ul className={classNamesList}>
           {INTRO_POINTS.map((point) => (
             <li key={point}>{t(`integration.intro.${point}`)}</li>
           ))}
         </ul>
+        <h2 className={cn(classNamesSubheading, 'mt-3')}>{t('integration.intro.sportListTitle')}</h2>
+        <ul className={classNamesList}>
+          {INTRO_SPORT_POINTS.map((point) => (
+            <li key={point}>{t(`integration.intro.${point}`)}</li>
+          ))}
+        </ul>
+        <p className={cn('mt-1', 'text-xs opacity-60')}>{t('integration.intro.sportNote')}</p>
       </div>
     </header>
   );

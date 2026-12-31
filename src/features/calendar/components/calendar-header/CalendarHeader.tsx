@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/button/Button';
-import IconGear from '@/components/icons/IconGear';
 import IconPlus from '@/components/icons/IconPlus';
 import IconTravel from '@/components/icons/IconTravel';
 import IconTravelWrapper from '@/components/icons/IconTravelWrapper';
@@ -45,7 +43,7 @@ export function CalendarHeader() {
     return <AppIntro />;
   }
 
-  const percentageAbroad = roundWithPrecision((100 * totalDaysAbroad) / totalDays, 1);
+  const percentageAbroad = totalDays ? roundWithPrecision((100 * totalDaysAbroad || 0) / totalDays, 1) : 0;
   const hasDistance = totalKm > 0;
 
   return (
@@ -66,11 +64,13 @@ export function CalendarHeader() {
         <ModeVisibility mode="sport">
           <DistanceCountries className="absolute top-5 left-5" place="year" />
         </ModeVisibility>
-        <div
+        <button
           className={cn(
-            'grid pointer-events-none',
+            'grid m-auto',
+            'duration-500 rounded-lg hover:bg-[#fffb000d]',
             'text-center text-[100px] lg:text-[150px] leading-none font-semibold',
           )}
+          onClick={() => openSidebarFilters(SCROLL_TARGET.DATES)}
         >
           {years.map((year) => (
             <span
@@ -83,20 +83,8 @@ export function CalendarHeader() {
               {year}
             </span>
           ))}
-        </div>
+        </button>
         <VisitedDays className="absolute top-5 right-5" place="year" max={366} />
-        <Button
-          className={cn(
-            'absolute bottom-4 right-4',
-            'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
-            'duration-150',
-          )}
-          size="sm"
-          variant="secondary"
-          onClick={() => openSidebarFilters(SCROLL_TARGET.DATES)}
-        >
-          <IconGear />
-        </Button>
       </div>
       <ModeVisibility mode="travel">
         <StreaksSummary />
@@ -131,7 +119,6 @@ export function CalendarHeader() {
             </h3>
           </div>
         </ModeVisibility>
-
         <ModeVisibility mode="travel">
           <div className="flex flex-col gap-3 items-center">
             <IconTravel total={maxYearsAbroadInDay} classNameSize="size-12 text-2xl" shouldShowAllNumbers />

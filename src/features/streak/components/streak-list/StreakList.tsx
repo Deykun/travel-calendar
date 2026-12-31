@@ -1,8 +1,6 @@
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/button/Button';
-import IconGear from '@/components/icons/IconGear';
 import { VisitedCountries } from '@/features/calendar/components/common/VisitedCountries';
 import useFiltersStore from '@/features/filters/stores/useFilterStore';
 import usePreferencesStore from '@/features/preferences/stores/usePreferencesStore';
@@ -43,7 +41,15 @@ export function StreakList({ className }: Props) {
         className,
       )}
     >
-      <h2 className={cn('text-2xl text-white', 'font-semibold mb-3')}>{t(`summary.tripsTitle`)}</h2>
+      <h2 className={cn('text-2xl text-white', 'font-semibold mb-3')}>
+        <button
+          className="duration-500 rounded-lg hover:bg-[#fffb000d] px-2"
+          onClick={() => openSidebarSettings(SCROLL_TARGET.TRIPS)}
+          type="button"
+        >
+          {t(`summary.tripsTitle`)}
+        </button>
+      </h2>
       <p className={cn('flex items-center justify-center gap-2', 'mb-2')}>
         <span
           className={cn('text-xs text-[#c6c7a7] tracking-wider', {
@@ -102,18 +108,6 @@ export function StreakList({ className }: Props) {
           })}
         </div>
       </div>
-      <Button
-        className={cn(
-          'absolute top-4 right-4',
-          'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
-          'duration-150',
-        )}
-        size="sm"
-        variant="secondary"
-        onClick={() => openSidebarSettings(SCROLL_TARGET.TRIPS)}
-      >
-        <IconGear />
-      </Button>
     </div>
   );
 }

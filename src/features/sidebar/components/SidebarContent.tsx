@@ -1,6 +1,7 @@
 import { SidebarCountry } from '@/features/calendar/sidebars/SidebarCountry';
 import { SidebarDay } from '@/features/calendar/sidebars/SidebarDay';
 import { SidebarMonth } from '@/features/calendar/sidebars/SidebarMonth';
+import { SidebarWeekday } from '@/features/calendar/sidebars/SidebarWeekday';
 import { SidebarFilters } from '@/features/filters/sidebars/SidebarFilters';
 import { SidebarSettings } from '@/features/settings/sidebars/SidebarSettings';
 import { SidebarShare } from '@/features/share/sidebars/SidebarShare';
@@ -24,6 +25,10 @@ export const SidebarContent = () => {
 
   if (sidebar?.type === 'month' && sidebar?.monthNumber) {
     return <SidebarMonth monthNumber={sidebar.monthNumber} />;
+  }
+
+  if (sidebar?.type === 'weekday' && sidebar?.weekday) {
+    return <SidebarWeekday weekday={sidebar.weekday} />;
   }
 
   if (sidebar?.type === 'filters') {

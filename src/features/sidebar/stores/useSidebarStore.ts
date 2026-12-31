@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
-import type { MonthNumber } from '@/features/calendar/types';
+import type { MonthNumber, WeekdayNumber } from '@/features/calendar/types';
 import type { StreakType } from '@/features/filters/stores/useFilterStore';
 import useDataStore from '@/features/settings/stores/useDateStore';
 import type { DateMMDD } from '@/types';
@@ -13,6 +13,7 @@ export const SCROLL_TARGET = {
   HOME: 'home',
   TRIPS: 'trips',
   DATES: 'dates',
+  DAY_VALUE: 'day-value',
 } as const;
 
 export type SidebarScrollTarget = (typeof SCROLL_TARGET)[keyof typeof SCROLL_TARGET];
@@ -36,6 +37,10 @@ export type Sidebar = SidebarBase &
     | {
         type: 'month';
         monthNumber: MonthNumber;
+      }
+    | {
+        type: 'weekday';
+        weekday: WeekdayNumber;
       }
     | {
         type: 'filters';

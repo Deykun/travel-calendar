@@ -21,21 +21,31 @@ With your data loaded, the calendar answers questions like:
 
 The number shown on each day is configurable: countries visited, years abroad, the year the day was first spent abroad, or the number of countries unlocked that day. The calendar can be saved as an image, and calendars built from Nomads.com data can be shared by link.
 
+## Sport mode
+
+The calendar has two modes, switched in filters: **Travel** (default) focuses on the countries you visited, **Sport** focuses on daily distance. Sport mode is available only with Strava data and adds:
+
+- **Distance per day** - kilometers on each day, across all years.
+- **Record days** - most km in one day, and most km in one day in one country.
+- **Activity types** - filter the distance by activity type.
+
+Sport mode is still basic - this app started as a travel calendar. More stats may come later.
+
 ## Data sources
 
 ### Strava
 
 1. Request your archive on [this Strava page](https://www.strava.com/athlete/delete_your_account) ("Request your archive" - you don't have to delete anything).
-2. Download and extract the ZIP from the email Strava sends you.
-3. Drop the GPX / FIT files from the `activities` folder into the app.
+2. Download the ZIP from the email Strava sends you.
+3. Drop the ZIP into the app.
 
 Countries are detected from the GPS coordinates of each activity. Home countries are picked automatically (the countries you are active in all year round, otherwise the most active one) and can be changed in settings.
 
 Privacy:
 
-- Files are never uploaded to a server. They are parsed and stored locally in your browser.
-- Country detection from coordinates happens in the browser too, without any external API.
-- The website doesn't use analytics tools to track your activity.
+- Nothing leaves your browser - everything is calculated on your device.
+- Countries are detected locally - your GPS data is never sent anywhere.
+- No analytics, no tracking.
 
 ### Nomads.com
 

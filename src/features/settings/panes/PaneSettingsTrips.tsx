@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/checkbox/Checkbox';
 import { Radiobox } from '@/components/radiobox/Radiobox';
 import useFiltersStore, { toggleShouldIncludeFuture } from '@/features/filters/stores/useFilterStore';
-import usePreferencesStore, { setStreakTypeToUse } from '@/features/preferences/stores/usePreferencesStore';
+import usePreferencesStore, {
+  setStreakTypeToUse,
+  toggleShouldShowStreaks,
+} from '@/features/preferences/stores/usePreferencesStore';
 import { Pane } from '@/features/sidebar/components/pane/Pane';
 import { SCROLL_TARGET } from '@/features/sidebar/stores/useSidebarStore';
 import { cn } from '@/utils/tailwind';
@@ -13,6 +16,7 @@ import useDataStore from '../stores/useDateStore';
 
 export function PaneSettingsTrips() {
   const shouldIncludeFuture = useFiltersStore((store) => store.activeFilters.shouldIncludeFuture);
+  const shouldShowStreaks = usePreferencesStore((store) => store.streaks?.shouldShowStreaks ?? true);
   const streakTypeToShow = usePreferencesStore((store) => store.streaks.typeToShow);
   const rangeTo = useDataStore((store) => store.date.to);
   const streaksCount = useFiltersStore((store) => store.filtered.streaks.regular.maxDays.length);
@@ -24,7 +28,15 @@ export function PaneSettingsTrips() {
   return (
     <Pane id={SCROLL_TARGET.TRIPS}>
       <Pane.Title>{t('preferences.streaks.title')}</Pane.Title>
-      <Pane.Subtitle>{t('preferences.streaksAccumulation.title')}</Pane.Subtitle>
+      <Pane.List>
+        <Checkbox isActive={shouldShowStreaks} onChange={() => toggleShouldShowStreaks(!shouldShowStreaks)}>
+          <div className={cn('flex flex-col gap-1', 'text-wrap')}>
+            {t('preferences.shouldShowStreaksSummary')}
+            <small className="opacity-75">{t('preferences.shouldShowStreaksSummary.tip')}</small>
+          </div>
+        </Checkbox>
+      </Pane.List>
+      <Pane.Subtitle className="mt-3">{t('preferences.streaksAccumulation.title')}</Pane.Subtitle>
       <Pane.List>
         <Radiobox
           classNameChildren="overflow-hidden"
