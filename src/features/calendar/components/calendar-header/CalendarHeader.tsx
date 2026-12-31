@@ -45,7 +45,7 @@ export function CalendarHeader() {
     return <AppIntro />;
   }
 
-  const percentageAbroad = roundWithPrecision((100 * totalDaysAbroad) / totalDays, 1);
+  const percentageAbroad = totalDays ? roundWithPrecision((100 * totalDaysAbroad || 0) / totalDays, 1) : 0;
   const hasDistance = totalKm > 0;
 
   return (
@@ -131,7 +131,6 @@ export function CalendarHeader() {
             </h3>
           </div>
         </ModeVisibility>
-
         <ModeVisibility mode="travel">
           <div className="flex flex-col gap-3 items-center">
             <IconTravel total={maxYearsAbroadInDay} classNameSize="size-12 text-2xl" shouldShowAllNumbers />
