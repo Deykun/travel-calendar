@@ -43,6 +43,10 @@ export function CalendarHeader() {
     return <AppIntro />;
   }
 
+  if (years.length === 0) {
+    return null;
+  }
+
   const percentageAbroad = totalDays ? roundWithPrecision((100 * totalDaysAbroad || 0) / totalDays, 1) : 0;
   const hasDistance = totalKm > 0;
 
